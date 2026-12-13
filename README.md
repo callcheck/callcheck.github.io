@@ -7,12 +7,15 @@
 
 ```
 index.html                 메인(검색·카테고리·확인 순서)
-category/{slug}/index.html  카테고리별 목록 6개
-number/{slug}/index.html    번호 상세 30개 (정식 URL)
+category/{slug}/index.html  카테고리별 목록 8개
+number/{slug}/index.html    번호 상세 106개 (정식 URL)
 n/{slug}/index.html         구 경로 호환 리다이렉트(noindex)
-about.html / privacy.html / 404.html
+about.html / contact.html / terms.html / privacy.html / 404.html
+guide/index.html            정보 가이드 5편 목록
+guide/{slug}/index.html     번호·ARS·사칭 구별 가이드
 sitemap.xml / robots.txt / .nojekyll
-data/numbers.json           모든 콘텐츠의 단일 원본
+data/numbers.json           모든 번호 콘텐츠의 단일 원본
+guides.py                   정보 가이드 원고
 build.py                    정적 HTML 생성기
 assets/style.css            디자인 시스템(Pretendard CDN + Plus Jakarta Sans)
 assets/app.js               검색·필터·번호 복사
@@ -58,9 +61,8 @@ python3 -m http.server 8765     # 확인용
 - 제목·설명·본문·JSON-LD에 하이픈 번호(`1899-8182`)와 숫자만(`18998182`)을 함께 표기
 - 상세 페이지마다 `FAQPage` · `BreadcrumbList` · `ContactPoint` 구조화 데이터
 - 정식 주소는 `/number/{slug}/`, `/n/`은 `noindex` 리다이렉트
-- `sitemap.xml`(39개 URL) · `robots.txt` · `404.html`
+- `sitemap.xml`(125개 URL) · `robots.txt` · `404.html`
 
 ## 배포
 
-GitHub 조직/저장소 생성 전이라 push하지 않았습니다. 저장소 이름이 `callcheck.github.io`이면
-`main` 브랜치 루트를 그대로 올리는 것만으로 `https://callcheck.github.io`에 게시됩니다(별도 빌드 단계 없음).
+저장소 `callcheck/callcheck.github.io`의 `main` 브랜치 루트를 그대로 올리면 `https://callcheck.github.io`에 게시됩니다(별도 빌드 단계 없음). 배포에는 해당 저장소 한정 Contents Read/Write 단기 토큰을 사용하고, 푸시 직후 토큰을 폐기합니다.

@@ -14,6 +14,8 @@ import re
 import shutil
 from pathlib import Path
 
+from guides import GUIDES
+
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "numbers.json"
 SITE_NAME = "콜체크"
@@ -87,6 +89,8 @@ ICONS = {
     "delivery": '<path d="M3 7h10v10H3z"/><path d="M13 10h4l4 4v3h-8z"/><circle cx="7" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/>',
     "shopping": '<path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     "public": '<path d="M12 2.8 3.5 7.2v2h17v-2L12 2.8Z"/><path d="M5.5 11v7M9.8 11v7M14.2 11v7M18.5 11v7"/><path d="M3.5 20.5h17"/>',
+    "insurance": '<path d="M12 3 5 6v6c0 4.2 2.9 7.3 7 9 4.1-1.7 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
+    "travel": '<path d="M2.5 16.5h19"/><path d="M6 12.5 3.5 10V7.5l2.5 1 2-1.5V4h2v3l2 1.5 2.5-1V10L12 12.5v4h-2.5v-4L6 12.5Z"/>',
 }
 
 
@@ -118,6 +122,7 @@ def header(root: str) -> str:
     {LOGO.format(root=root)}
     <nav class="site-nav" aria-label="주요 메뉴">
       <a href="{root}/index.html#numbers">번호 찾기</a>
+      <a href="{root}/guide/index.html">가이드</a>
       <a href="{root}/index.html#guide">확인 순서</a>
       <a href="{root}/about.html">서비스 소개</a>
     </nav>
@@ -147,6 +152,9 @@ def footer(data: dict, root: str) -> str:
       <div>
         <p class="footer-title">안내</p>
         <a href="{root}/about.html">서비스 소개</a>
+        <a href="{root}/guide/index.html">번호·ARS 가이드</a>
+        <a href="{root}/contact.html">문의·정보 제보</a>
+        <a href="{root}/terms.html">이용약관·면책</a>
         <a href="{root}/privacy.html">개인정보 처리방침</a>
         <a href="{root}/index.html#guide">부재중 전화 확인 순서</a>
       </div>
@@ -208,6 +216,15 @@ def number_card(n: dict, root: str, cat: dict) -> str:
   <span class="num-card-phone">{esc(n['number'])}</span>
   <span class="num-card-desc">{esc(n['tagline'])}</span>
   <span class="num-card-go">바로 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></span>
+</a>"""
+
+
+def guide_card(g: dict, root: str) -> str:
+    return f"""<a class="guide-card" href="{root}/guide/{g['slug']}/index.html">
+  <span class="guide-card-kicker">{esc(g['kicker'])}</span>
+  <strong class="guide-card-title">{esc(g['title'])}</strong>
+  <span class="guide-card-desc">{esc(g['description'])}</span>
+  <span class="guide-card-go">읽기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></span>
 </a>"""
 
 
@@ -312,6 +329,19 @@ def build_index(data: dict) -> str:
       <p class="section-desc">급할수록 번호부터 누르지 말고 30초만 확인하세요.</p>
     </div>
     <ol class="steps">{guide_html}</ol>
+  </div>
+</section>
+
+<section class="section" id="guides">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="kicker">가이드</p>
+        <h2>번호를 읽는 법부터 차근차근</h2>
+      </div>
+      <p class="section-desc">부재중 전화와 고객센터를 다루는 실전 글 5편입니다.</p>
+    </div>
+    <div class="guide-grid">{''.join(guide_card(g, root) for g in GUIDES)}</div>
   </div>
 </section>
 
@@ -620,26 +650,32 @@ def build_about(data: dict) -> str:
 </section>
 <section class="section">
   <div class="wrap narrow prose">
-    <h2>무엇을 보여주나요</h2>
-    <p>콜체크는 생활에서 자주 걸려오는 번호를 분야별로 정리합니다. 각 번호마다 공식 대표번호, 운영시간, 전화가 오는 주된 이유 3가지, ARS 연결 방법, 전화 없이 처리하는 경로, 사칭 주의사항을 한 화면에 담았습니다.</p>
-    <h2>정보를 확인하는 방법</h2>
-    <p>번호와 운영시간은 각 브랜드·기관의 공식 홈페이지, 고객센터 안내 화면, 공식 공지에서 확인합니다. 확인되지 않은 운영시간이나 ARS 단축번호는 추측해 적지 않고, '공식 확인 필요'로 표시합니다. 각 상세 페이지 하단에 공식 출처 링크와 최종 확인일을 적어 두었습니다.</p>
-    <h2>틀린 정보를 발견했다면</h2>
-    <p>운영시간이나 번호가 바뀌었는데 반영되지 않은 경우, 상세 페이지의 공식 출처와 대조한 뒤 알려주세요. 확인 후 다음 갱신에 반영합니다.</p>
-    <h2>알아두세요</h2>
+    <h2>무엇을 하는 사이트인가요</h2>
+    <p>콜체크는 생활에서 자주 걸려오는 번호를 분야별로 정리합니다. 각 번호마다 공식 대표번호, 운영시간, 전화가 오는 주된 이유 3가지, ARS 연결 방법, 전화 없이 처리하는 경로, 사칭 주의사항을 한 화면에 담았습니다. 모르는 번호로 전화가 왔을 때 번호의 주인을 확인하고, 다시 걸어도 되는지 판단하는 데 목적이 있습니다.</p>
+    <p>2026년 12월 기준으로 가전·가구, 통신, 카드·은행, 보험·증권, 택배, 쇼핑·배달, 항공·자동차, 공공·생활 8개 분야의 번호를 정리했습니다. 단순히 번호만 나열하지 않고, 그 번호로 전화가 오는 상황과 대응 순서를 함께 적는 것을 원칙으로 합니다.</p>
+    <h2>번호를 확인하는 기준</h2>
+    <p>번호와 운영시간은 각 브랜드·기관의 공식 홈페이지, 고객센터 안내 화면, 공식 공지에서 1차로 확인합니다. 검색 결과의 블로그나 카페 글은 참고만 하고, 공식 출처와 다르면 공식 출처를 따릅니다. 공식 페이지에 적힌 번호가 여러 개라면 용도별로 나누어 표시하고, 어느 번호가 어떤 업무를 담당하는지 함께 적습니다.</p>
+    <p>확인되지 않은 운영시간이나 ARS 단축번호는 추측해 적지 않습니다. 공식 안내에 시간이 표시되어 있지 않으면 '공식 확인 필요'로 남기고, 단축번호가 확인되지 않으면 '음성 안내를 따르라'고 안내합니다. 각 상세 페이지 하단에는 공식 출처 링크와 최종 확인일을 적어 두었습니다.</p>
+    <h2>업데이트 정책</h2>
+    <p>번호와 운영시간은 예고 없이 바뀔 수 있습니다. 콜체크는 전체 번호를 주기적으로 다시 확인하고, 확인일을 페이지마다 표시합니다. 이용자가 제보한 오류는 공식 출처와 대조한 뒤 다음 갱신에 반영합니다. 제보는 <a href="./contact.html">문의·정보 제보</a> 페이지의 이메일로 받습니다.</p>
+    <p>브랜드 통합이나 서비스 종료처럼 큰 변화가 있으면 해당 페이지에 안내를 덧붙입니다. 예를 들어 아시아나항공 예약센터가 대한항공으로 통합되는 일정처럼, 확인일 이후에 효력이 바뀌는 정보는 본문에 날짜와 함께 적습니다.</p>
+    <h2>정보의 한계</h2>
     <ul class="prose-list">
       <li>콜체크는 각 브랜드·기관이 운영하는 공식 사이트가 아닙니다.</li>
       <li>표시된 번호로 걸면 통화료는 이용자에게 부과됩니다. 무료 여부는 각 페이지에 적어 두었습니다.</li>
       <li>금융·공공기관을 사칭한 전화는 콜체크의 정보와 무관하게 사기일 수 있습니다. 의심되면 통화를 끊고 공식 번호로 직접 거세요.</li>
-      <li>운영시간은 공휴일·임시휴무에 따라 달라질 수 있습니다.</li>
+      <li>운영시간은 공휴일·임시휴무에 따라 달라질 수 있습니다. 중요한 업무 전에는 공식 페이지에서 한 번 더 확인하세요.</li>
+      <li>ARS 단축번호는 상담 정책 변경으로 예고 없이 바뀔 수 있습니다.</li>
     </ul>
-    <h2>운영</h2>
-    <p>콜체크는 생활 정보를 정리해 공개하는 개인 운영 사이트입니다. 광고가 표시될 수 있으며, 광고 수익은 사이트 운영에 사용됩니다.</p>
+    <h2>광고와 운영</h2>
+    <p>콜체크는 생활 정보를 정리해 공개하는 개인 운영 사이트입니다. 사이트 운영 비용을 위해 Google AdSense 등 제3자 광고가 표시될 수 있으며, 광고 수익은 사이트 운영과 정보 갱신에 사용됩니다. 광고는 콜체크의 정보 내용에 영향을 주지 않습니다.</p>
+    <h2>문의</h2>
+    <p>서비스 소개, 정보 정정, 제휴와 일반 문의는 <a href="./contact.html">문의·정보 제보</a> 페이지를 참고하세요. 이메일은 <a href="mailto:hello@harutest.com">hello@harutest.com</a>입니다.</p>
   </div>
 </section>
 </main>"""
     title = "서비스 소개 | 콜체크"
-    desc = "콜체크가 번호와 운영시간을 확인하는 방법, 정보의 한계와 오류 제보 안내를 정리했습니다."
+    desc = "콜체크가 번호와 운영시간을 확인하는 기준, 업데이트 정책, 정보의 한계와 오류 제보 방법을 정리했습니다."
     return page(title, desc, ".", body, data, f"{base}/about.html", "", "page-doc")
 
 
@@ -656,21 +692,169 @@ def build_privacy(data: dict) -> str:
 <section class="section">
   <div class="wrap narrow prose">
     <h2>1. 수집하는 개인정보</h2>
-    <p>콜체크는 회원가입과 로그인이 없으며, 이름·전화번호·주소 같은 개인정보를 직접 입력받지 않습니다. 검색어는 서버로 전송되지 않고 이용자의 브라우저 안에서만 처리됩니다.</p>
+    <p>콜체크는 회원가입과 로그인이 없으며, 이름·전화번호·주소 같은 개인정보를 직접 입력받지 않습니다. 검색어는 서버로 전송되지 않고 이용자의 브라우저 안에서만 처리됩니다. 문의 이메일을 보내는 경우에는 이용자가 자발적으로 적은 이메일 주소와 문의 내용이 전달됩니다.</p>
     <h2>2. 쿠키와 접속 기록</h2>
-    <p>현재 사이트는 자체 쿠키를 사용하지 않습니다. 사이트가 GitHub Pages에서 제공되는 과정에서 호스팅 사업자가 접속 기록을 처리할 수 있습니다.</p>
-    <h2>3. 광고와 통계</h2>
-    <p>사이트에 광고나 통계 도구가 도입되면, 해당 사업자의 쿠키 사용과 선택 해제 방법을 이 페이지에 고지합니다. 도입 전에는 광고·통계 목적의 쿠키를 사용하지 않습니다.</p>
-    <h2>4. 외부 링크</h2>
-    <p>각 상세 페이지에는 브랜드·기관의 공식 홈페이지로 가는 링크가 있습니다. 링크를 누르면 해당 사이트의 개인정보 처리방침이 적용됩니다.</p>
-    <h2>5. 문의</h2>
-    <p>개인정보와 관련한 문의는 사이트 운영자에게 전달해 주세요. 확인 후 처리하겠습니다.</p>
+    <p>콜체크는 자체적으로 로그인 쿠키나 개인 식별 쿠키를 사용하지 않습니다. 사이트가 GitHub Pages에서 제공되는 과정에서 호스팅 사업자가 접속 기록을 처리할 수 있습니다. 광고와 통계 도구가 도입되면 아래 3항에 적은 범위에서 제3자 쿠키가 사용될 수 있습니다.</p>
+    <h2>3. 제3자 광고와 통계 도구</h2>
+    <p>콜체크는 사이트 운영 비용을 위해 Google AdSense를 통해 제3자 광고를 게재할 수 있습니다. Google을 포함한 제3자 광고 사업자는 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 맞춤형 광고를 표시하기 위해 쿠키를 사용할 수 있습니다. Google의 광고 쿠키 사용에 대한 자세한 내용은 Google 광고 및 콘텐츠 네트워크 정책에서 확인할 수 있습니다.</p>
+    <p>또한 방문 통계 분석을 위해 Google Analytics를 사용할 수 있습니다. Google Analytics는 쿠키를 통해 방문 수, 유입 경로, 기기 종류 같은 통계 정보를 수집하지만, 개별 이용자를 직접 식별하는 정보는 수집하지 않습니다.</p>
+    <p>맞춤형 광고를 원하지 않으면 <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google 광고 설정</a>에서 맞춤형 광고를 사용 중지할 수 있습니다. 또는 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">www.aboutads.info</a>에서 제3자 광고 사업자의 쿠키 사용을 거부할 수 있습니다. 브라우저 설정에서 쿠키 저장을 차단하거나 삭제하는 방법도 있습니다. 다만 쿠키를 차단하면 사이트의 일부 기능 이용이 제한될 수 있습니다.</p>
+    <h2>4. 개인정보의 이용과 보관</h2>
+    <p>문의 이메일로 받은 정보는 문의에 답변하고 정보를 정정하는 목적으로만 사용합니다. 법령에 따라 보관이 필요한 경우를 제외하고, 목적이 달성되면 지체 없이 파기합니다. 제3자에게 판매하거나 제공하지 않습니다.</p>
+    <h2>5. 외부 링크</h2>
+    <p>각 상세 페이지와 가이드에는 브랜드·기관의 공식 홈페이지와 Google 광고 설정 같은 외부 링크가 있습니다. 링크를 누르면 해당 사이트의 개인정보 처리방침이 적용되며, 콜체크는 그 사이트의 처리 방식을 통제하지 않습니다.</p>
+    <h2>6. 이용자의 권리</h2>
+    <p>이용자는 언제든지 브라우저 설정에서 쿠키를 삭제하거나 차단할 수 있습니다. 문의 이메일로 자신이 보낸 문의의 삭제를 요청할 수 있으며, 확인 후 처리합니다.</p>
+    <h2>7. 문의</h2>
+    <p>개인정보와 관련한 문의는 <a href="mailto:hello@harutest.com">hello@harutest.com</a>으로 보내주세요. 확인 후 처리하겠습니다.</p>
+    <h2>8. 변경 고지</h2>
+    <p>이 방침이 변경되면 이 페이지에 변경 내용과 시행일을 적어 공지합니다. 중요한 변경이 있으면 사이트 첫 화면에서도 안내합니다.</p>
   </div>
 </section>
 </main>"""
     title = "개인정보 처리방침 | 콜체크"
-    desc = "콜체크의 개인정보 처리방침입니다. 회원가입 없이 검색어를 브라우저에서만 처리합니다."
+    desc = "콜체크의 개인정보 처리방침입니다. 검색어는 브라우저에서만 처리하고, Google AdSense·Analytics 쿠키와 맞춤형 광고 거부 방법을 안내합니다."
     return page(title, desc, ".", body, data, f"{base}/privacy.html", "", "page-doc")
+
+
+def build_contact(data: dict) -> str:
+    base = data["site"]["base_url"]
+    body = f"""<main>
+<section class="page-head">
+  <div class="wrap narrow">
+    <nav class="crumb" aria-label="위치"><a href="./index.html">콜체크</a><span>/</span><span>문의·정보 제보</span></nav>
+    <h1>문의·정보 제보</h1>
+    <p class="page-sub">잘못된 번호와 운영시간을 알려주시면 공식 출처와 대조해 반영합니다.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap narrow prose">
+    <h2>이메일로 받습니다</h2>
+    <p>정보 정정과 일반 문의는 <a href="mailto:hello@harutest.com">hello@harutest.com</a>으로 보내주세요. 제목에 문의 종류를 적으면 확인이 빠릅니다. 예: <strong>[번호 정정] OO은행 대표번호</strong>, <strong>[일반 문의] 사이트 이용</strong>.</p>
+    <h2>번호를 제보할 때 적어주세요</h2>
+    <ul class="prose-list">
+      <li>콜체크에서 본 페이지 주소(URL) 또는 브랜드 이름</li>
+      <li>현재 표시된 번호와 운영시간</li>
+      <li>정정이 필요한 내용과 그 근거가 되는 공식 홈페이지 주소</li>
+      <li>가능하면 공식 안내 화면의 캡처 이미지</li>
+    </ul>
+    <p>공식 홈페이지에 적힌 번호와 운영시간을 기준으로 대조합니다. 블로그나 카페 글만으로는 반영이 어려울 수 있습니다. 확인되지 않은 정보는 '공식 확인 필요'로 남기고, 공식 출처가 확인되면 갱신합니다.</p>
+    <h2>답변 시간</h2>
+    <p>영업일 기준 3일 안에 답변하는 것을 목표로 합니다. 제보가 많거나 공식 기관의 회신이 필요한 경우에는 더 걸릴 수 있습니다. 답변은 보내주신 이메일로 회신합니다.</p>
+    <h2>개인정보를 보내지 마세요</h2>
+    <p>문의 과정에서 주민등록번호, 계좌번호, 카드번호, 비밀번호, 인증번호 같은 민감한 개인정보는 보내지 마세요. 콜체크는 번호와 운영시간을 확인하는 데 필요한 최소한의 정보만 요청합니다. 이미 보낸 민감 정보가 있다면 삭제를 요청해 주세요.</p>
+    <h2>긴급 상황은 공식 기관으로</h2>
+    <p>보이스피싱 피해, 범죄, 화재·응급 상황은 콜체크가 아니라 해당 기관에 바로 신고해야 합니다. 범죄·긴급 신고는 112, 화재·구급은 119, 보이스피싱 신고는 112 또는 금융감독원 1332, 스미싱 신고는 한국인터넷진흥원 118입니다.</p>
+    <h2>광고·제휴 문의</h2>
+    <p>광고와 제휴 문의도 같은 이메일로 받습니다. 다만 콜체크의 정보 내용과 확인 기준은 광고나 제휴 여부와 무관하게 유지합니다. 특정 업체의 번호를 유리하게 소개하거나, 확인되지 않은 정보를 광고 목적으로 게재하지 않습니다.</p>
+  </div>
+</section>
+</main>"""
+    title = "문의·정보 제보 | 콜체크"
+    desc = "콜체크에 잘못된 번호와 운영시간을 제보하거나 일반 문의를 보내는 방법을 안내합니다."
+    return page(title, desc, ".", body, data, f"{base}/contact.html", "", "page-doc")
+
+
+def build_terms(data: dict) -> str:
+    base = data["site"]["base_url"]
+    body = f"""<main>
+<section class="page-head">
+  <div class="wrap narrow">
+    <nav class="crumb" aria-label="위치"><a href="./index.html">콜체크</a><span>/</span><span>이용약관·면책</span></nav>
+    <h1>이용약관 및 면책조항</h1>
+    <p class="page-sub">시행일 {fmt_date(VERIFIED_ON)}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap narrow prose">
+    <h2>제1조 목적</h2>
+    <p>이 약관은 콜체크(이하 '사이트')가 제공하는 생활 정보 콘텐츠의 이용 조건과 책임 범위를 정합니다. 사이트는 부재중 전화 번호와 공식 고객센터 정보를 정리해 제공합니다.</p>
+    <h2>제2조 정보의 성격</h2>
+    <p>사이트의 모든 정보는 각 브랜드·기관이 공개한 공식 안내를 바탕으로 정리한 참고 자료입니다. 사이트는 브랜드·기관이 운영하는 공식 사이트가 아니며, 정보의 정확성·완전성·최신성을 보증하지 않습니다. 번호와 운영시간은 사정에 따라 바뀔 수 있으므로, 중요한 업무 전에는 반드시 해당 기관의 공식 페이지에서 다시 확인해야 합니다.</p>
+    <p>각 페이지에 표시된 최종 확인일은 정보를 마지막으로 대조한 날짜입니다. 확인일 이후 변경된 내용은 반영되지 않았을 수 있습니다.</p>
+    <h2>제3조 이용자의 책임</h2>
+    <p>이용자는 사이트의 정보를 참고해 자신의 판단으로 전화와 거래를 진행합니다. 사이트는 이용자가 표시된 번호로 전화해 발생한 통화료, 수리비, 결제, 계약 등에 대해 책임지지 않습니다. 사이트의 정보를 근거로 한 투자·금융·의료·법률상 결정은 이용자의 책임입니다.</p>
+    <h2>제4조 사칭과 사기 주의</h2>
+    <p>사이트에 표시된 번호와 무관하게, 브랜드·기관을 사칭한 전화와 문자는 사기일 수 있습니다. 사이트는 사칭 전화로 인한 피해에 대해 책임지지 않습니다. 의심되는 전화를 받으면 통화를 끊고 공식 번호로 직접 확인하세요. 보이스피싱 피해는 112 또는 금융감독원 1332, 스미싱은 한국인터넷진흥원 118로 신고할 수 있습니다.</p>
+    <h2>제5조 지식재산권</h2>
+    <p>사이트가 직접 작성한 설명과 가이드의 저작권은 사이트 운영자에게 있습니다. 출처를 표시한 인용은 허용되지만, 사이트의 콘텐츠를 대량으로 복제해 다른 사이트에 게재하거나 상업적으로 재판매하는 행위는 금지합니다.</p>
+    <h2>제6조 광고</h2>
+    <p>사이트에는 Google AdSense 등 제3자 광고가 표시될 수 있습니다. 광고 내용은 광고 사업자와 광고주가 제공하며, 사이트는 광고 상품의 품질이나 거래에 대해 보증하지 않습니다. 광고를 통한 거래는 해당 광고주와 이용자 사이의 문제입니다.</p>
+    <h2>제7조 서비스의 변경과 중단</h2>
+    <p>사이트는 정보 갱신, 운영상 필요, 호스팅 사업자의 사정에 따라 서비스의 전부 또는 일부를 변경하거나 중단할 수 있습니다. 이로 인해 이용자에게 발생한 손해에 대해 사이트는 책임지지 않습니다.</p>
+    <h2>제8조 면책</h2>
+    <p>사이트는 천재지변, 통신 장애, 호스팅 장애 등 사이트의 통제를 벗어난 사유로 발생한 서비스 중단과 정보 오류에 대해 책임지지 않습니다. 사이트의 정보를 신뢰해 발생한 간접적·특별 손해에 대해서도 책임지지 않습니다.</p>
+    <h2>제9조 약관의 변경</h2>
+    <p>사이트는 필요에 따라 이 약관을 변경할 수 있습니다. 변경된 약관은 이 페이지에 시행일과 함께 게시하며, 게시 후 사이트를 이용하면 변경된 약관에 동의한 것으로 봅니다.</p>
+    <h2>제10조 문의</h2>
+    <p>약관과 관련한 문의는 <a href="mailto:hello@harutest.com">hello@harutest.com</a>으로 보내주세요.</p>
+  </div>
+</section>
+</main>"""
+    title = "이용약관·면책조항 | 콜체크"
+    desc = "콜체크 이용약관과 면책조항입니다. 공식 안내 기준 정보 제공 목적, 사칭 주의, 책임 범위를 안내합니다."
+    return page(title, desc, ".", body, data, f"{base}/terms.html", "", "page-doc")
+
+
+def build_guide_index(data: dict) -> str:
+    base = data["site"]["base_url"]
+    cards = "".join(guide_card(g, "..") for g in GUIDES)
+    body = f"""<main>
+<section class="page-head">
+  <div class="wrap">
+    <nav class="crumb" aria-label="위치"><a href="../index.html">콜체크</a><span>/</span><span>가이드</span></nav>
+    <p class="kicker">정보 가이드</p>
+    <h1>번호와 고객센터를 다루는 법</h1>
+    <p class="page-sub">앞자리 읽기부터 사칭 구별, 부재중 전화 확인, ARS 요령, 비대면 상담까지 5편으로 정리했습니다.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="guide-grid">{cards}</div>
+  </div>
+</section>
+</main>"""
+    title = "번호·고객센터 정보 가이드 | 콜체크"
+    desc = "번호 앞자리 읽기, 사칭 고객센터 구별, 부재중 전화 확인 순서, ARS 연결 요령, 비대면 상담 방법을 정리한 콜체크 가이드입니다."
+    return page(title, desc, "..", body, data, f"{base}/guide/", "", "page-doc")
+
+
+def build_guide(data: dict, g: dict) -> str:
+    base = data["site"]["base_url"]
+    sections = ""
+    for h2, paragraphs in g["sections"]:
+        body = "".join(f"<p>{esc(p)}</p>" for p in paragraphs)
+        sections += f"<h2>{esc(h2)}</h2>{body}"
+    others = "".join(
+        f'<a class="mini-link" href="../{o["slug"]}/index.html"><span>{esc(o["title"])}</span><strong>{esc(o["kicker"])}</strong></a>'
+        for o in GUIDES if o["slug"] != g["slug"]
+    )
+    body = f"""<main>
+<section class="page-head">
+  <div class="wrap narrow">
+    <nav class="crumb" aria-label="위치"><a href="../../index.html">콜체크</a><span>/</span><a href="../index.html">가이드</a><span>/</span><span>{esc(g['kicker'])}</span></nav>
+    <p class="kicker">{esc(g['kicker'])}</p>
+    <h1>{esc(g['title'])}</h1>
+    <p class="page-sub">{esc(g['description'])}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap narrow prose">
+    {sections}
+    <p class="hours-note">이 글은 {fmt_date(g['updated'])}에 공식 안내와 실사용 절차를 바탕으로 작성했습니다. 번호와 운영시간은 바뀔 수 있으므로, 실제로 전화하기 전에 <a href="../../index.html#numbers">번호 찾기</a>에서 해당 기관의 공식 출처를 확인하세요.</p>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="kicker">다른 가이드</p><h2>이어서 읽기</h2></div>
+    </div>
+    <div class="mini-grid">{others}</div>
+  </div>
+</section>
+</main>"""
+    title = f"{g['title']} | 콜체크"
+    return page(title, g["description"], "../..", body, data, f"{base}/guide/{g['slug']}/", "", "page-doc")
 
 
 def build_404(data: dict) -> str:
@@ -693,7 +877,12 @@ def build_404(data: dict) -> str:
 
 def build_sitemap(data: dict) -> str:
     base = data["site"]["base_url"]
-    urls = [("/", "1.0"), ("/about.html", "0.4"), ("/privacy.html", "0.2")]
+    urls = ["/", "/about.html", "/contact.html", "/terms.html", "/privacy.html", "/guide/"]
+    priorities = {"/": "1.0", "/about.html": "0.4", "/contact.html": "0.4",
+                  "/terms.html": "0.2", "/privacy.html": "0.2", "/guide/": "0.7"}
+    urls = [(u, priorities[u]) for u in urls]
+    for g in GUIDES:
+        urls.append((f"/guide/{g['slug']}/", "0.6"))
     for c in data["categories"]:
         urls.append((f"/category/{c['slug']}/", "0.7"))
     for n in data["numbers"]:
@@ -742,7 +931,12 @@ def main() -> None:
         write(ROOT / "n" / n["slug"] / "index.html", compat)
 
     write(ROOT / "about.html", build_about(data))
+    write(ROOT / "contact.html", build_contact(data))
+    write(ROOT / "terms.html", build_terms(data))
     write(ROOT / "privacy.html", build_privacy(data))
+    write(ROOT / "guide" / "index.html", build_guide_index(data))
+    for g in GUIDES:
+        write(ROOT / "guide" / g["slug"] / "index.html", build_guide(data, g))
     write(ROOT / "404.html", build_404(data))
     write(ROOT / "sitemap.xml", build_sitemap(data))
     write(ROOT / "robots.txt", build_robots(data))
