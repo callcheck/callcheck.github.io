@@ -1,0 +1,66 @@
+# 콜체크 (CallCheck)
+
+부재중 전화 번호를 검색했을 때 **공식 대표번호·운영시간·전화가 오는 이유**를 3초 안에 보여주는 정적 사이트입니다.
+예정 주소: `https://callcheck.github.io`
+
+## 구조
+
+```
+index.html                 메인(검색·카테고리·확인 순서)
+category/{slug}/index.html  카테고리별 목록 6개
+number/{slug}/index.html    번호 상세 30개 (정식 URL)
+n/{slug}/index.html         구 경로 호환 리다이렉트(noindex)
+about.html / privacy.html / 404.html
+sitemap.xml / robots.txt / .nojekyll
+data/numbers.json           모든 콘텐츠의 단일 원본
+build.py                    정적 HTML 생성기
+assets/style.css            디자인 시스템(Pretendard CDN + Plus Jakarta Sans)
+assets/app.js               검색·필터·번호 복사
+```
+
+## 빌드
+
+```bash
+python3 build.py
+python3 -m http.server 8765     # 확인용
+```
+
+`build.py`는 외부 라이브러리 없이 표준 라이브러리만 사용합니다. `numbers.json`을 고치고 다시 실행하면
+메인·카테고리·상세·사이트맵·리다이렉트 페이지가 모두 다시 만들어집니다.
+
+## 번호 추가하기
+
+`data/numbers.json`의 `numbers` 배열에 항목을 하나 추가하고 `python3 build.py`를 실행합니다.
+
+필수 필드:
+
+- `slug` — URL에 쓰는 영문 소문자·숫자·하이픈 (예: `simmons-1899-8182`)
+- `category` — `appliance` · `telecom` · `finance` · `delivery` · `shopping` · `public`
+- `name`, `number`(표기용), `tel`(tel: 링크용 숫자만), `digits`는 빌드 시 자동 계산
+- `badge`, `tagline`, `summary`
+- `hours` — `weekday` / `saturday` / `sunday` / `note`
+- `reasons` 3개, `callback`, `steps`, `online`, `cautions`, `faq`, `official_url`, `keywords`
+
+`ars`는 **공식 안내에서 확인된 단축번호만** 넣습니다. 확인하지 못했으면 비우고 `ars_note`에 그 사실을 적습니다.
+운영시간도 마찬가지로, 확인되지 않으면 `"공식 확인 필요"`로 표기합니다.
+
+## 정보 확인 기준
+
+- 모든 번호·운영시간은 각 브랜드·기관의 공식 홈페이지, 고객센터 안내 화면, 공식 공지에서 확인했습니다.
+- 최종 확인일: **2026-12-13** (`build.py`의 `VERIFIED_ON`과 `data/numbers.json`의 `site.verified_on`).
+- 확인하지 못한 값은 추측하지 않고 "공식 확인 필요"로 남겼습니다.
+  - 시몬스 상담시간(자료마다 09~17 / 09~18로 엇갈림)
+  - 로젠택배 토·일 전화 상담 여부
+  - 넷플릭스: 과거 080-001-9587 안내가 널리 퍼져 있으나 현재 공식 표기는 00-308-321-0161(수신자 부담)
+
+## SEO
+
+- 제목·설명·본문·JSON-LD에 하이픈 번호(`1899-8182`)와 숫자만(`18998182`)을 함께 표기
+- 상세 페이지마다 `FAQPage` · `BreadcrumbList` · `ContactPoint` 구조화 데이터
+- 정식 주소는 `/number/{slug}/`, `/n/`은 `noindex` 리다이렉트
+- `sitemap.xml`(39개 URL) · `robots.txt` · `404.html`
+
+## 배포
+
+GitHub 조직/저장소 생성 전이라 push하지 않았습니다. 저장소 이름이 `callcheck.github.io`이면
+`main` 브랜치 루트를 그대로 올리는 것만으로 `https://callcheck.github.io`에 게시됩니다(별도 빌드 단계 없음).
