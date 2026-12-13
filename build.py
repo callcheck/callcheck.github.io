@@ -22,6 +22,19 @@ SITE_NAME = "콜체크"
 SITE_NAME_EN = "CallCheck"
 VERIFIED_ON = "2026-12-13"
 
+# Google Analytics 4 — CallCheck KR property
+GA_MEASUREMENT_ID = "G-GZZR5VXR9E"
+GA_SNIPPET = (
+    "<!-- Google tag (gtag.js): CallCheck KR -->\n"
+    '<script async src="https://www.googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID + '"></script>\n'
+    "<script>\n"
+    "window.dataLayer = window.dataLayer || [];\n"
+    "function gtag(){dataLayer.push(arguments);}\n"
+    "gtag('js', new Date());\n"
+    "gtag('config', '" + GA_MEASUREMENT_ID + "');\n"
+    "</script>"
+)
+
 # ---------------------------------------------------------------- utilities
 
 
@@ -182,6 +195,7 @@ def page(title: str, description: str, root: str, body: str, data: dict,
 <meta name="description" content="{esc(description)}">
 <meta name="robots" content="index,follow">
 <meta name="naver-site-verification" content="0e5afe4459951ad98fe31242d4e53d420dfd5ac8" />
+{GA_SNIPPET}
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="콜체크">
