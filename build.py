@@ -181,6 +181,7 @@ def page(title: str, description: str, root: str, body: str, data: dict,
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <meta name="robots" content="index,follow">
+<meta name="naver-site-verification" content="0e5afe4459951ad98fe31242d4e53d420dfd5ac8" />
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="콜체크">
