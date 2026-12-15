@@ -292,6 +292,10 @@ img, svg { display: block; }
   font-size: 14px; color: #33475c; transition: border-color 0.15s, background 0.15s;
 }
 .mini-link span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mini-link.two-line span {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  line-height: 1.45;
+}
 .mini-link strong {
   font-family: var(--num); font-size: 13.5px; font-weight: 700; color: var(--navy);
   font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -459,6 +463,13 @@ img, svg { display: block; }
   margin-top: 2px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 8px;
   background: #fbfcfe; font-size: 14.3px; line-height: 1.75; color: #33475c;
 }
+.timing-box { display: grid; gap: 10px; }
+.timing-row {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px;
+  padding: 13px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe;
+}
+.timing-row dt { font-size: 13px; font-weight: 700; color: #51657a; line-height: 1.6; }
+.timing-row dd { margin: 0; min-width: 0; font-size: 14.2px; line-height: 1.7; color: #33475c; }
 .ars-table thead th {
   background: #f7f9fc; color: #51657a; font-size: 13px; font-weight: 700;
 }
@@ -633,6 +644,7 @@ img, svg { display: block; }
   .detail-body { padding: 34px 0 56px; }
   .content-block { padding-bottom: 26px; margin-bottom: 26px; }
   .content-block h2 { font-size: 19px; }
+  .timing-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .link-grid { grid-template-columns: 1fr; }
   .detail-aside { flex-direction: column; }
   .footer-grid { flex-direction: column; gap: 26px; }

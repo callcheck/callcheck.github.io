@@ -14,8 +14,10 @@ import re
 import shutil
 from pathlib import Path
 
-from guides import GUIDES
+from guides import GUIDES as BASE_GUIDES
+from guides_extra import NEW_GUIDES
 
+GUIDES = BASE_GUIDES + NEW_GUIDES
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "numbers.json"
 SITE_NAME = "콜체크"
@@ -40,6 +42,34 @@ GA_SNIPPET = (
 
 def esc(text: str) -> str:
     return html.escape(str(text), quote=True)
+
+
+INLINE_LINK_RE = re.compile(r"\[\[([^\]|]+)\|([^\]]+)\]\]")
+
+
+def rich(text: str, root: str) -> str:
+    """본문 속 [[표시문구|경로]] 표기를 내부 링크로 바꾼다.
+
+    원고는 guides*.py에 평문으로 두고, 링크가 필요한 자리만 이 표기로 적는다.
+    나머지 텍스트는 그대로 이스케이프해 원고에 HTML이 섞이지 않게 한다.
+    """
+    out = []
+    last = 0
+    for m in INLINE_LINK_RE.finditer(text):
+        out.append(esc(text[last:m.start()]))
+        label = esc(m.group(1).strip())
+        target = m.group(2).strip()
+        if target.startswith("http"):
+            href = target
+            out.append(f'<a href="{esc(href)}" target="_blank" rel="noopener noreferrer">{label}</a>')
+        else:
+            href = f"{root}/{target.lstrip('/')}"
+            if not href.endswith("index.html"):
+                href = href.rstrip("/") + "/index.html"
+            out.append(f'<a href="{esc(href)}">{label}</a>')
+        last = m.end()
+    out.append(esc(text[last:]))
+    return "".join(out)
 
 
 def digits_of(number: str) -> str:
@@ -96,6 +126,73 @@ def phone_html(number: str) -> str:
     """큰 전화번호에서 하이픈만 Pretendard로 그려 숫자 폰트의 넓은 하이픈을 피한다."""
     parts = number.split("-")
     return '<span class="pd">-</span>'.join(esc(p) for p in parts)
+
+
+# 통화 타이밍 — 업종별 혼잡 시기와 상세 페이지에서 연결할 가이드
+BUSY_BY_CATEGORY = {
+    "appliance": "주말에 고장이 나면 월요일 오전에 출장 접수가 몰리는 편입니다.",
+    "telecom": "개통과 해지가 많은 신학기·연말과 월요일 오전에 통화가 몰립니다.",
+    "finance": "결제일 다음 날과 월말, 월요일 오전에 문의가 몰립니다.",
+    "delivery": "명절 전후와 오전 집하 시간대에 문의가 몰립니다.",
+    "shopping": "세일 기간과 배송이 밀리는 시기에 문의가 몰립니다.",
+    "public": "민원 마감일과 연말정산 시즌에 상담이 몰립니다.",
+    "insurance": "사고·재해가 많은 시기와 갱신·만기 시즌에 몰립니다.",
+    "travel": "연휴 직전과 성수기 예약이 열리는 시각에 몰립니다.",
+}
+
+GUIDES_FOR_CATEGORY = {
+    "appliance": ["ars-fast-connect", "fake-support-check"],
+    "telecom": ["telecom-spam-block", "prefix-070-050-001-006"],
+    "finance": ["call-center-busy-hours", "billing-subscription-inquiry"],
+    "delivery": ["delivery-sms-smishing", "delivery-claim-steps"],
+    "shopping": ["billing-subscription-inquiry", "non-call-alternatives"],
+    "public": ["call-center-busy-hours", "missed-call-checklist"],
+    "insurance": ["call-center-busy-hours", "voice-phishing-response"],
+    "travel": ["call-center-busy-hours", "non-call-alternatives"],
+}
+
+LUNCH_RE = re.compile(r"점심\s*(\d{2}:\d{2}~\d{2}:\d{2})")
+
+
+def timing_block(n: dict, cat: dict, root: str) -> str:
+    """상세 페이지용 통화 타이밍·대체 채널 블록.
+
+    업체가 공식 안내한 대기 시간 통계가 아니므로, 운영시간에서 확인되는 사실(24시간·
+    점심시간)과 업종 공통 경향만 적고 출처를 명시한다.
+    """
+    wd = n["hours"]["weekday"]
+    rows = []
+    if "24시간" in wd:
+        rows.append(("운영 성격", "24시간 연결되는 번호라 통화 시간대에 따른 대기 차이가 크지 않습니다. 야간에는 자동 안내로 처리되는 업무가 많으니, 상담원이 필요한 일은 낮에 전화하는 편이 좋습니다."))
+    else:
+        rows.append(("한산한 때", "평일 오전 10시~11시, 오후 2시~4시가 대체로 한산합니다. " + BUSY_BY_CATEGORY.get(cat["slug"], "")))
+        lunch = LUNCH_RE.search(wd)
+        if lunch:
+            rows.append(("피할 때", f"평일 {lunch.group(1)}은 점심시간이라 상담이 늦어질 수 있습니다. 월요일 오전과 연휴 다음 날도 대기가 깁니다."))
+        else:
+            rows.append(("피할 때", "업무 시작 직후인 오전 9시대와 마감 직전, 월요일 오전과 연휴 다음 날은 대기가 깁니다."))
+
+    labels = []
+    for o in n["online"]:
+        if o["label"] not in labels:
+            labels.append(o["label"])
+        if len(labels) == 2:
+            break
+    rows.append((
+        "대체 채널",
+        "전화 대기가 길면 앱이나 홈페이지 1:1 문의, 채팅 상담, 콜백(회신 요청)처럼 수화기를 붙들지 않는 창구를 먼저 확인해 보세요. "
+        "아래 ‘전화 없이 처리하기’에서 " + esc(", ".join(labels)) + " 등 공식 창구를 볼 수 있습니다.",
+    ))
+
+    rows_html = "".join(
+        f'<div class="timing-row"><dt>{esc(k)}</dt><dd>{v}</dd></div>' for k, v in rows
+    )
+    return f"""<section class="content-block" id="timing">
+  <h2>통화 타이밍과 대체 채널</h2>
+  <dl class="timing-box">{rows_html}</dl>
+  <p class="hours-note">한산한 때와 붐비는 때는 같은 업종 고객센터에서 공통으로 보이는 경향이며, 이 업체가 공식적으로 안내한 대기 시간은 아닙니다. 운영시간은 위 표를 그대로 따르세요.</p>
+  <p class="hours-note"><a href="{root}/guide/call-center-busy-hours/index.html">고객센터 덜 붐비는 시간과 통화 전 준비</a> · <a href="{root}/guide/ars-fast-connect/index.html">상담원 연결 요령</a></p>
+</section>"""
 
 
 def load() -> dict:
@@ -441,7 +538,7 @@ def build_index(data: dict) -> str:
         <p class="kicker">가이드</p>
         <h2>번호를 읽는 법부터 차근차근</h2>
       </div>
-      <p class="section-desc">부재중 전화와 고객센터를 다루는 실전 글 5편입니다.</p>
+      <p class="section-desc">부재중 전화와 고객센터를 다루는 실전 글 {len(GUIDES)}편입니다.</p>
     </div>
     <div class="guide-grid">{''.join(guide_card(g, root) for g in GUIDES)}</div>
   </div>
@@ -557,10 +654,17 @@ def build_number(data: dict, n: dict) -> str:
         ars = f"""<div class="ars-table-wrap"><table class="ars-table">
 <thead><tr><th scope="col">누르는 번호</th><th scope="col">연결되는 업무</th></tr></thead>
 <tbody>{rows}</tbody></table></div>"""
-    ars_block = f"""<section class="content-block" id="ars">
-  <h2>{'ARS 단축번호와 연결 팁' if n.get('ars') else '전화 연결 팁'}</h2>
+    if n.get("ars"):
+        ars_block = f"""<section class="content-block" id="ars">
+  <h2>ARS 단축번호와 연결 팁</h2>
   {ars}
-  <p class="{'muted' if n.get('ars') else 'ars-tip'}">{esc(n['ars_note'])}</p>
+  <p class="muted">{esc(n['ars_note'])}</p>
+</section>"""
+    else:
+        ars_block = f"""<section class="content-block" id="ars">
+  <h2>전화 연결 팁</h2>
+  <p class="ars-tip">{esc(n['ars_note'])}</p>
+  <p class="hours-note">상담사 연결은 첫 안내 멘트에서 알려주는 번호를 따르면 됩니다. 많은 고객센터가 0번을 상담사 연결로 배정하지만 업체마다 다르니, ‘상담사 연결’ 안내가 나오는 번호를 확인하는 것이 정확합니다. 대기가 길면 아래 ‘전화 없이 처리하기’의 앱·채팅을 먼저 이용하세요.</p>
 </section>"""
 
     steps = "".join(
@@ -588,6 +692,11 @@ def build_number(data: dict, n: dict) -> str:
     faq_html = "".join(
         f"<details class=\"faq\"><summary>{esc(f['q'])}</summary><div class=\"faq-a\">{esc(f['a'])}</div></details>"
         for f in n["faq"]
+    )
+    guide_by_slug = {g["slug"]: g for g in GUIDES}
+    aside_guides = "".join(
+        f'<a class="mini-link two-line" href="{root}/guide/{slug}/index.html"><span>{esc(guide_by_slug[slug]["title"])}</span><strong>{esc(guide_by_slug[slug]["kicker"])}</strong></a>'
+        for slug in GUIDES_FOR_CATEGORY.get(n["category"], []) if slug in guide_by_slug
     )
 
     keywords_meta = ", ".join([n["name"], n["number"], n["digits"], "고객센터", "전화번호", "운영시간"] + n.get("keywords", [])[:6])
@@ -681,6 +790,8 @@ def build_number(data: dict, n: dict) -> str:
         {hours_table(n)}
       </section>
 
+      {timing_block(n, cat, root)}
+
       {ars_block}
 
       <section class="content-block" id="steps">
@@ -724,6 +835,10 @@ def build_number(data: dict, n: dict) -> str:
         <a class="btn btn-navy btn-block" href="tel:{esc(n['tel'])}">전화 걸기</a>
       </div>
       {'<div class="aside-card" id="other-numbers"><p class="aside-title">함께 쓰는 번호</p><ul class="alt-list">' + alt + '</ul><p class="alt-note">공식 안내에 함께 적힌 용도별 번호입니다. 위 <a href="' + root + '/index.html#numbers">번호 찾기</a>에서 이 번호로도 검색됩니다.</p></div>' if alt else ''}
+      <div class="aside-card">
+        <p class="aside-title">관련 가이드</p>
+        <div class="mini-grid one">{aside_guides}</div>
+      </div>
       <div class="aside-card">
         <p class="aside-title">{esc(cat['name'])} 다른 번호</p>
         <div class="mini-grid one">{related_html}</div>
@@ -912,7 +1027,7 @@ def build_guide_index(data: dict) -> str:
     <nav class="crumb" aria-label="위치"><a href="../index.html">콜체크</a><span>/</span><span>가이드</span></nav>
     <p class="kicker">정보 가이드</p>
     <h1>번호와 고객센터를 다루는 법</h1>
-    <p class="page-sub">앞자리 읽기부터 사칭 구별, 부재중 전화 확인, ARS 요령, 비대면 상담까지 5편으로 정리했습니다.</p>
+    <p class="page-sub">앞자리 읽기부터 사칭 구별, 부재중 전화 확인, 스팸·스미싱 대응, 보이스피싱·결제 문의, ARS·비대면 상담까지 {len(GUIDES)}편으로 정리했습니다.</p>
   </div>
 </section>
 <section class="section">
@@ -922,16 +1037,32 @@ def build_guide_index(data: dict) -> str:
 </section>
 </main>"""
     title = "번호·고객센터 정보 가이드 | 콜체크"
-    desc = "번호 앞자리 읽기, 사칭 고객센터 구별, 부재중 전화 확인 순서, ARS 연결 요령, 비대면 상담 방법을 정리한 콜체크 가이드입니다."
+    desc = "번호 앞자리 읽기, 사칭 고객센터 구별, 부재중 전화 확인 순서, 스팸·스미싱 대응, 보이스피싱과 결제 문의, ARS·비대면 상담까지 정리한 콜체크 가이드입니다."
     return page(title, desc, "..", body, data, f"{base}/guide/", "", "page-doc")
 
 
 def build_guide(data: dict, g: dict) -> str:
     base = data["site"]["base_url"]
+    root = "../.."
     sections = ""
     for h2, paragraphs in g["sections"]:
-        body = "".join(f"<p>{esc(p)}</p>" for p in paragraphs)
+        body = "".join(f"<p>{rich(p, root)}</p>" for p in paragraphs)
         sections += f"<h2>{esc(h2)}</h2>{body}"
+    related = ""
+    if g.get("related"):
+        cards = "".join(
+            f'<a class="mini-link" href="{root}/number/{r["slug"]}/index.html"><span>{esc(r["label"])}</span><strong>{esc(r["note"])}</strong></a>'
+            for r in g["related"]
+        )
+        related = f"""<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="kicker">관련 번호</p><h2>이 글에서 다룬 번호</h2></div>
+      <p class="section-desc">번호와 운영시간, 전화가 오는 이유는 각 상세 페이지에서 확인하세요.</p>
+    </div>
+    <div class="mini-grid">{cards}</div>
+  </div>
+</section>"""
     others = "".join(
         f'<a class="mini-link" href="../{o["slug"]}/index.html"><span>{esc(o["title"])}</span><strong>{esc(o["kicker"])}</strong></a>'
         for o in GUIDES if o["slug"] != g["slug"]
@@ -951,6 +1082,7 @@ def build_guide(data: dict, g: dict) -> str:
     <p class="hours-note">이 글은 {fmt_date(g['updated'])}에 공식 안내와 실사용 절차를 바탕으로 작성했습니다. 번호와 운영시간은 바뀔 수 있으므로, 실제로 전화하기 전에 <a href="../../index.html#numbers">번호 찾기</a>에서 해당 기관의 공식 출처를 확인하세요.</p>
   </div>
 </section>
+{related}
 <section class="section section-alt">
   <div class="wrap">
     <div class="section-head">
@@ -989,15 +1121,17 @@ def build_sitemap(data: dict) -> str:
                   "/terms.html": "0.2", "/privacy.html": "0.2", "/guide/": "0.7"}
     urls = [(u, priorities[u]) for u in urls]
     for g in GUIDES:
-        urls.append((f"/guide/{g['slug']}/", "0.6"))
+        urls.append((f"/guide/{g['slug']}/", "0.6", g["updated"]))
     for c in data["categories"]:
         urls.append((f"/category/{c['slug']}/", "0.7"))
     for n in data["numbers"]:
         urls.append((f"/{path_for(n['slug'])}", "0.9"))
-    items = "".join(
-        f"  <url><loc>{base}{u}</loc><lastmod>{VERIFIED_ON}</lastmod><changefreq>monthly</changefreq><priority>{p}</priority></url>\n"
-        for u, p in urls
-    )
+    items = ""
+    for entry in urls:
+        loc, priority = entry[0], entry[1]
+        lastmod = entry[2] if len(entry) > 2 else VERIFIED_ON
+        items += (f"  <url><loc>{base}{loc}</loc><lastmod>{lastmod}</lastmod>"
+                  f"<changefreq>monthly</changefreq><priority>{priority}</priority></url>\n")
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{items}</urlset>\n'
 
 
