@@ -44,6 +44,9 @@ ul, ol { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; }
 img, svg { display: block; }
+/* .num-card { display: flex } 같은 작성자 규칙이 브라우저의 [hidden] 규칙을 이겨서,
+   검색으로 가린 카드가 화면에 그대로 남았다. 여기서 확실히 숨긴다. */
+[hidden] { display: none !important; }
 .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
 .wrap.narrow { width: min(760px, calc(100% - 48px)); }
 .sr-only {
@@ -222,10 +225,35 @@ img, svg { display: block; }
   display: flex; align-items: center; gap: 2px;
 }
 .num-card-go svg { width: 14px; height: 14px; }
+.num-card-other { background: #fbfcfe; border-style: dashed; }
+.num-card-other .num-card-cat { color: var(--blue); }
+.num-card-other:hover { border-style: solid; }
+
+/* lookalike warning */
+.lookalike {
+  margin: 0 0 16px; padding: 18px 20px; border-radius: var(--radius);
+  background: #fff7ea; border: 1px solid #f0d9ae; border-left: 3px solid #c47b13;
+}
+.lookalike-kicker {
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em;
+  color: #9a5d06; margin-bottom: 6px;
+}
+.lookalike-title { font-size: 16.5px; font-weight: 800; color: #7a4a06; line-height: 1.5; letter-spacing: -0.02em; }
+.lookalike-body { margin-top: 6px; font-size: 14px; line-height: 1.7; color: #6b4a17; }
+.lookalike-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.lookalike-actions .btn { height: 46px; font-size: 14.5px; }
 .empty {
-  padding: 44px 0; text-align: center; color: var(--muted); font-size: 14.5px;
+  margin-top: 14px; padding: 30px 24px; text-align: center; color: var(--muted); font-size: 14.5px;
   border: 1px dashed var(--line-strong); border-radius: var(--radius); background: #fbfcfe;
 }
+.unlisted { text-align: left; }
+.unlisted-title {
+  font-size: 17px; font-weight: 800; color: var(--ink);
+  letter-spacing: -0.02em; line-height: 1.45;
+}
+.unlisted-body { margin-top: 8px; font-size: 14.5px; line-height: 1.75; color: #4d6074; max-width: 660px; }
+.unlisted-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.unlisted-actions .btn { height: 46px; font-size: 14.5px; }
 
 /* steps */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
@@ -257,13 +285,13 @@ img, svg { display: block; }
 }
 .text-link svg { width: 14px; height: 14px; }
 .mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.mini-grid.one { grid-template-columns: 1fr; }
+.mini-grid.one { grid-template-columns: minmax(0, 1fr); }
 .mini-link {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px 14px; border: 1px solid var(--line); border-radius: 7px; background: #fff;
   font-size: 14px; color: #33475c; transition: border-color 0.15s, background 0.15s;
 }
-.mini-link span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-link span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .mini-link strong {
   font-family: var(--num); font-size: 13.5px; font-weight: 700; color: var(--navy);
   font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -333,8 +361,8 @@ img, svg { display: block; }
   display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px;
   border-radius: 6px; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em;
 }
-.badge-verified { background: var(--green-soft); color: var(--green); border: 1px solid #cbe7d8; }
-.badge-verified svg { width: 15px; height: 15px; }
+.badge-verified { background: var(--green-soft); color: var(--green); border: 1px solid #cbe7d8; height: auto; min-height: 30px; padding: 5px 11px; line-height: 1.45; align-items: flex-start; }
+.badge-verified svg { width: 15px; height: 15px; margin-top: 1px; flex: 0 0 auto; }
 .badge-sep { opacity: 0.45; margin: 0 1px; }
 .detail-title {
   margin-top: 14px; display: flex; flex-direction: column; align-items: flex-start;
@@ -478,12 +506,15 @@ img, svg { display: block; }
 
 .source-link {
   display: inline-block; margin-top: 8px; font-size: 13px; color: var(--blue);
-  word-break: break-all; text-decoration: underline; text-underline-offset: 2px;
+  max-width: 100%; overflow-wrap: anywhere; word-break: break-all;
+  text-decoration: underline; text-underline-offset: 2px;
 }
 
 /* aside */
-.detail-aside { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 14px; }
-.aside-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; background: #fff; }
+.detail-aside { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.aside-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; background: #fff; min-width: 0; }
+.mini-grid { min-width: 0; }
+.mini-grid > * { min-width: 0; }
 .aside-title {
   font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #8b9bad;
   text-transform: uppercase; margin-bottom: 14px;
@@ -501,6 +532,9 @@ img, svg { display: block; }
 .alt-list { display: flex; flex-direction: column; gap: 9px; }
 .alt-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #51657a; }
 .alt-list b { font-family: var(--num); font-size: 13.5px; color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.alt-list span { min-width: 0; overflow-wrap: anywhere; }
+.alt-note { margin-top: 12px; padding-top: 11px; border-top: 1px solid #eef2f7; font-size: 12px; line-height: 1.65; color: var(--muted); }
+.alt-note a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
 
 /* prose */
 .prose h2 { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.03em; margin: 30px 0 10px; }
@@ -512,6 +546,15 @@ img, svg { display: block; }
 
 .page-cat .section { padding-top: 34px; }
 .page-cat .num-card-cat { display: none; }
+
+/* suggestion box on the contact page */
+.suggest-box {
+  margin: 18px 0 4px; padding: 18px 20px; border-radius: var(--radius);
+  background: var(--blue-soft); border: 1px solid #d9e4f4;
+}
+.suggest-title { font-size: 15px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+.suggest-body { margin-top: 6px; font-size: 14px !important; line-height: 1.7; color: #3d5166; }
+.suggest-box .btn { margin-top: 14px; height: 46px; font-size: 14.5px; }
 
 /* notfound */
 .notfound { padding: 110px 0 130px; text-align: center; }
@@ -572,7 +615,7 @@ img, svg { display: block; }
   .num-card { padding: 16px; }
   .num-card-phone { font-size: 21px; }
   .steps { grid-template-columns: 1fr; }
-  .mini-grid { grid-template-columns: 1fr; }
+  .mini-grid { grid-template-columns: minmax(0, 1fr); }
   .cat-block-head { grid-template-columns: 1fr; }
   .text-link { grid-column: 1; grid-row: auto; }
   .note-box { flex-direction: column; align-items: flex-start; padding: 22px; }
@@ -597,6 +640,11 @@ img, svg { display: block; }
   .footer-bottom { flex-direction: column; gap: 6px; }
   .page-head { padding: 24px 0 30px; }
   .notfound { padding: 70px 0 90px; }
+  .lookalike { padding: 16px; }
+  .lookalike-actions { flex-direction: column; }
+  .lookalike-actions .btn, .unlisted-actions .btn { width: 100%; }
+  .empty { padding: 22px 18px; }
+  .badge { max-width: 100%; }
 }
 
 /* ---------------------------------------------------------------- guides */

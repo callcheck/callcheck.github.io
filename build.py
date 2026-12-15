@@ -46,6 +46,27 @@ def digits_of(number: str) -> str:
     return re.sub(r"\D", "", number)
 
 
+def national_digits(number: str) -> str:
+    """02-412-9877 / +82-2-412-9877 / 024129877 를 같은 숫자열(024129877)로 맞춘다.
+
+    1588-1144처럼 국번이 곧 앞자리인 대표번호는 8자리 그대로 두고,
+    국가번호 82가 붙은 지역번호는 0을 되붙여 국내 표기와 같게 만든다.
+    """
+    d = digits_of(number)
+    if d.startswith("82") and len(d) >= 10:
+        rest = d[2:]
+        if rest.startswith("0"):
+            return rest
+        if len(rest) == 8 and rest[0] == "2":
+            return "0" + rest  # 82-2-412-9877 -> 024129877
+        if len(rest) == 8:
+            return rest  # 82-1588-1144 -> 15881144 (대표번호는 0이 붙지 않는다)
+        if len(rest) == 9 and rest[0] in "23456":
+            return "0" + rest  # 82-42-520-2500 -> 0425202500
+        return rest
+    return d
+
+
 def fmt_date(iso: str) -> str:
     y, m, d = iso.split("-")
     return f"{y}년 {int(m)}월 {int(d)}일"
@@ -223,18 +244,54 @@ def page(title: str, description: str, root: str, body: str, data: dict,
 
 
 def verified_badge() -> str:
+    # '사칭 아님'만 있으면 발신번호를 변작한 전화도 안심하고 받게 된다.
+    # 공식 번호임과 동시에 표시번호는 조작될 수 있다는 점을 배지에서 바로 읽히게 둔다.
     return ('<span class="badge badge-verified">'
             '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 10.4 3.2 3.2L15 6.8"/></svg>'
-            "공식 대표번호<span class=\"badge-sep\">·</span>사칭 아님</span>")
+            '<span>공식 확인 번호<span class="badge-sep">·</span>발신번호 변작 주의</span></span>')
 
 
 def number_card(n: dict, root: str, cat: dict) -> str:
-    return f"""<a class="num-card" href="{root}/{path_for(n['slug'])}index.html" data-search="{esc(' '.join([n['name'], n['number'], n['digits'], n['category_name'], ' '.join(n.get('keywords', []))]))}" data-cat="{n['category']}">
+    nat = national_digits(n["number"])
+    search = " ".join([n["name"], n["number"], n["digits"], nat, n["category_name"],
+                       " ".join(n.get("keywords", []))])
+    return f"""<a class="num-card" href="{root}/{path_for(n['slug'])}index.html" data-search="{esc(search)}" data-cat="{n['category']}" data-digits="{nat}" data-name="{esc(n['name'])}" data-phone="{esc(n['number'])}">
   <span class="num-card-cat">{icon(cat['icon'], 'ico ico-sm')}{esc(n['category_name'])}</span>
   <strong class="num-card-name">{esc(n['name'])}</strong>
   <span class="num-card-phone">{esc(n['number'])}</span>
   <span class="num-card-desc">{esc(n['tagline'])}</span>
   <span class="num-card-go">바로 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></span>
+</a>"""
+
+
+def other_number_rows(data: dict) -> list[tuple[dict, dict, str]]:
+    """상세 페이지 '함께 쓰는 번호'에 적힌 번호를 검색용 카드로 뽑는다.
+
+    이미 따로 등록된 대표번호와 같은 번호, 전화번호가 아닌 항목(홈페이지·이메일),
+    여러 페이지에 겹쳐 적힌 번호는 한 번만 남긴다.
+    """
+    seen = {national_digits(n["number"]) for n in data["numbers"]}
+    rows = []
+    for n in data["numbers"]:
+        for a in n.get("alt_numbers") or []:
+            nat = national_digits(a["number"])
+            if not nat or nat in seen:
+                continue
+            seen.add(nat)
+            rows.append((n, a, nat))
+    return rows
+
+
+def other_number_card(n: dict, a: dict, nat: str, root: str, cat: dict) -> str:
+    shown = a["number"]
+    search = " ".join([n["name"], a["label"], a["number"], nat,
+                       n["category_name"], "추가 번호 다른 번호"])
+    return f"""<a class="num-card num-card-other" hidden href="{root}/{path_for(n['slug'])}index.html#other-numbers" data-search="{esc(search)}" data-cat="{n['category']}" data-digits="{nat}" data-name="{esc(n['name'])}" data-phone="{esc(shown)}" data-other="1">
+  <span class="num-card-cat">{icon(cat['icon'], 'ico ico-sm')}추가 번호 &middot; {esc(n['category_name'])}</span>
+  <strong class="num-card-name">{esc(n['name'])} &mdash; {esc(a['label'])}</strong>
+  <span class="num-card-phone">{esc(shown)}</span>
+  <span class="num-card-desc">{esc(a['label'])} 번호입니다. {esc(n['name'])} 공식 안내에 대표번호와 함께 적혀 있습니다.</span>
+  <span class="num-card-go">{esc(n['name'])} 페이지로 이동<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></span>
 </a>"""
 
 
@@ -264,7 +321,14 @@ def build_index(data: dict) -> str:
     root = "."
     cat_map = {c["slug"]: c for c in data["categories"]}
     popular = [n for n in data["numbers"] if n.get("popular")][:8]
-    all_cards = "".join(number_card(n, root, cat_map[n["category"]]) for n in data["numbers"])
+    other_by_slug: dict[str, list[tuple[dict, str]]] = {}
+    for n, a, nat in other_number_rows(data):
+        other_by_slug.setdefault(n["slug"], []).append((a, nat))
+    all_cards = ""
+    for n in data["numbers"]:
+        all_cards += number_card(n, root, cat_map[n["category"]])
+        for a, nat in other_by_slug.get(n["slug"], []):
+            all_cards += other_number_card(n, a, nat, root, cat_map[n["category"]])
 
     guide = [
         ("1", "번호만 보고 검색하지 마세요",
@@ -331,10 +395,29 @@ def build_index(data: dict) -> str:
     </div>
     {chips(data, root)}
     <p class="result-line" id="result-line" aria-live="polite">전체 {len(data['numbers'])}곳</p>
+    <div class="lookalike" id="lookalike" hidden>
+      <p class="lookalike-kicker">한 자리만 다른 번호</p>
+      <p class="lookalike-title" id="lookalike-title"></p>
+      <p class="lookalike-body" id="lookalike-body"></p>
+      <div class="lookalike-actions">
+        <a class="btn btn-navy" id="lookalike-official" href="{root}/index.html">공식 번호 페이지 열기</a>
+        <a class="btn btn-ghost" href="{root}/guide/fake-support-check/index.html">사칭 번호 구별 기준 보기</a>
+      </div>
+    </div>
     <div class="num-grid" id="num-grid">
       {all_cards}
     </div>
-    <p class="empty" id="empty" hidden>검색 결과가 없습니다. 번호 앞자리나 브랜드 이름 일부로 다시 찾아보세요.</p>
+    <div class="empty" id="empty" hidden>
+      <p class="empty-lead" id="empty-lead">검색 결과가 없습니다. 번호 일부나 브랜드 이름으로 다시 찾아보세요.</p>
+      <div class="unlisted" id="unlisted" hidden>
+        <p class="unlisted-title">공식 확인된 번호 목록에 없습니다</p>
+        <p class="unlisted-body">목록에 없다고 안전한 번호도, 위험한 번호도 아닙니다. 콜체크는 {len(data['numbers'])}곳의 공식 홈페이지에서 확인한 번호만 싣기 때문에, 새로 생긴 번호나 지점·대리점 번호는 여기에 없을 수 있습니다. 반대로 사칭·스미싱에 쓰이는 번호도 공식 목록에는 없는 것이 보통입니다. 다시 걸기 전에 다섯 단계로 확인하고, 이 번호의 주인을 알고 있다면 알려주세요.</p>
+        <div class="unlisted-actions">
+          <a class="btn btn-navy" href="{root}/guide/missed-call-checklist/index.html">다시 걸기 전 5단계 확인</a>
+          <a class="btn btn-ghost" id="suggest-btn" href="{root}/contact.html">이 번호 제보하기</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -640,7 +723,7 @@ def build_number(data: dict, n: dict) -> str:
         </dl>
         <a class="btn btn-navy btn-block" href="tel:{esc(n['tel'])}">전화 걸기</a>
       </div>
-      {'<div class="aside-card"><p class="aside-title">함께 쓰는 번호</p><ul class="alt-list">' + alt + "</ul></div>" if alt else ''}
+      {'<div class="aside-card" id="other-numbers"><p class="aside-title">함께 쓰는 번호</p><ul class="alt-list">' + alt + '</ul><p class="alt-note">공식 안내에 함께 적힌 용도별 번호입니다. 위 <a href="' + root + '/index.html#numbers">번호 찾기</a>에서 이 번호로도 검색됩니다.</p></div>' if alt else ''}
       <div class="aside-card">
         <p class="aside-title">{esc(cat['name'])} 다른 번호</p>
         <div class="mini-grid one">{related_html}</div>
@@ -750,6 +833,11 @@ def build_contact(data: dict) -> str:
   <div class="wrap narrow prose">
     <h2>이메일로 받습니다</h2>
     <p>정보 정정과 일반 문의는 <a href="mailto:hello@harutest.com">hello@harutest.com</a>으로 보내주세요. 제목에 문의 종류를 적으면 확인이 빠릅니다. 예: <strong>[번호 정정] OO은행 대표번호</strong>, <strong>[일반 문의] 사이트 이용</strong>.</p>
+    <div class="suggest-box" id="suggest" hidden>
+      <p class="suggest-title">검색에서 넘어온 번호</p>
+      <p class="suggest-body">제보하실 번호는 <strong id="suggest-number"></strong>입니다. 어느 업체·기관 번호인지, 그 번호가 적힌 공식 홈페이지 주소를 함께 알려주세요. 사칭·스미싱에 쓰이는 번호라면 그 사실을 적어주시면 경고로 올리겠습니다.</p>
+      <a class="btn btn-navy" id="suggest-mail" href="mailto:hello@harutest.com">이 번호 제보 메일 쓰기</a>
+    </div>
     <h2>번호를 제보할 때 적어주세요</h2>
     <ul class="prose-list">
       <li>콜체크에서 본 페이지 주소(URL) 또는 브랜드 이름</li>
