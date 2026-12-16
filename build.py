@@ -122,6 +122,165 @@ def hours_short(n: dict) -> str:
     return f"평일 {wd}"
 
 
+# ---------------------------------------------------------------- 자주 찾는 문의
+
+# 칩 끝에서 떼어도 뜻이 남는 껍데기 말(…문의·…안내).
+CHIP_TAIL_WORDS = {"문의", "안내", "확인", "상담", "접수", "신고", "조율"}
+
+
+def reason_chip(title: str) -> str:
+    """발신 사유 제목을 칩 길이의 문의 유형으로 줄인다.
+
+    '출장 AS 접수와 방문 일정 확인' -> '출장 AS 접수',
+    '카드·OTP·휴대폰 분실, 사고 신고' -> '카드·OTP·휴대폰 분실'.
+    데이터에 적힌 말만 잘라 쓰고 새 표현을 만들지 않는다.
+    """
+    text = title.split(",")[0].strip()
+    tokens = text.split()
+    while len(tokens) > 1 and tokens[-1] in CHIP_TAIL_WORDS:
+        tokens.pop()
+    for i, tok in enumerate(tokens):
+        if i > 0 and len(tok) >= 3 and tok.endswith(("와", "과", "이나")):
+            tokens = tokens[:i] + [tok[:-1]]
+            break
+    while len(tokens) > 1 and len(" ".join(tokens)) > 16:
+        tokens.pop()
+    return " ".join(tokens).strip()
+
+
+def inquiry_chips(n: dict) -> list[str]:
+    """상세 페이지 '자주 찾는 문의' 칩 3~5개.
+
+    앞의 3개는 발신 사유에서, 남는 자리는 이 페이지의 소개문(tagline)에 이미 쓰인
+    검색어에서 고른다. 숫자·영문 약어·브랜드명은 문의 유형이 아니라서 뺀다.
+    """
+    chips: list[str] = []
+    for r in n["reasons"]:
+        chip = reason_chip(r["title"])
+        if chip and chip not in chips:
+            chips.append(chip)
+        if len(chips) == 3:
+            break
+    for k in n.get("keywords", []):
+        if len(chips) >= 5:
+            break
+        if not (2 <= len(k) <= 8) or k in chips:
+            continue
+        if re.search(r"\d", k) or not re.search(r"[가-힣]", k) or k.isupper():
+            continue
+        if k in n["name"] or n["name"] in k:
+            continue
+        if k not in n["tagline"]:
+            continue
+        if any(k in c or c in k for c in chips):
+            continue
+        chips.append(k)
+    return chips[:5]
+
+
+# ---------------------------------------------------------------- 주말·공휴일 FAQ
+
+TIME_RANGE_RE = re.compile(r"^\d{2}:\d{2}~")
+
+
+def hours_known(value: str) -> bool:
+    return "확인" not in value
+
+
+def day_fragment(value: str) -> str:
+    """운영시간 값을 '토요일은 OO' 문장에 끼울 조각으로 바꾼다.
+
+    시간 범위·휴무·24시간은 그대로 붙이고, 해설이 붙은 값(예: '분실·정지·통화품질
+    상담만')은 공식 표기 그대로임을 드러내려고 작은따옴표로 묶는다.
+    """
+    if value == "24시간":
+        return "24시간 운영"
+    if value == "휴무":
+        return "휴무"
+    if TIME_RANGE_RE.match(value) and "(" not in value and "/" not in value:
+        return value
+    return f"'{value}'"
+
+
+def weekend_answer(n: dict) -> str:
+    """'주말·공휴일에도 상담이 되나요?' 답변을 확인된 운영시간에서만 만든다."""
+    h = n["hours"]
+    wd, sat, sun = h["weekday"], h["saturday"], h["sunday"]
+    parts: list[str] = []
+
+    if hours_known(wd):
+        parts.append(f"평일은 {wd}입니다.")
+
+    sat_unknown, sun_unknown = not hours_known(sat), not hours_known(sun)
+    if sat_unknown and sun_unknown:
+        parts.append("주말·공휴일 상담 시간은 공식 안내에서 확인되지 않았습니다.")
+        parts.append("전화하기 전에 공식 홈페이지의 운영시간 안내를 확인하세요.")
+        return " ".join(parts)
+    if sat_unknown != sun_unknown:
+        known = sun if sat_unknown else sat
+        known_day = "일요일" if sat_unknown else "토요일"
+        unknown_day = "토요일" if sat_unknown else "일요일"
+        parts.append(f"{known_day}은 {day_fragment(known)}이고, {unknown_day} 상담 시간은 공식 안내에서 확인되지 않았습니다.")
+    elif sat == sun == "휴무":
+        parts.append("토요일과 일요일은 상담하지 않습니다.")
+    elif sat == sun == "24시간":
+        parts.append("토요일과 일요일 모두 24시간 상담합니다.")
+    elif sat == sun:
+        parts.append(f"토요일과 일요일 모두 {day_fragment(sat)}입니다.")
+    else:
+        parts.append(f"토요일은 {day_fragment(sat)}, 일요일은 {day_fragment(sun)}입니다.")
+
+    parts.append(holiday_sentence(n))
+
+    closed_weekend = ("휴무" in sat or "상담 없음" in sat or "연결 없음" in sat) and \
+                     ("휴무" in sun or "상담 없음" in sun or "연결 없음" in sun)
+    if closed_weekend and not (sat_unknown or sun_unknown):
+        parts.append("주말에 급한 일은 전화 대신 앱이나 홈페이지의 문의 창구를 먼저 확인해 보세요.")
+    return " ".join(parts)
+
+
+def holiday_sentence(n: dict) -> str:
+    """공휴일 운영 문장.
+
+    운영시간 표에 공휴일 표기가 있으면 그 문장을 그대로 인용하고, 없으면 확인되지
+    않았다고 적는다. 어느 쪽이든 새로 지어낸 운영시간은 넣지 않는다.
+    """
+    h = n["hours"]
+    note = h["note"]
+    if "공휴일" not in " ".join([h["weekday"], h["saturday"], h["sunday"], note]):
+        return ("공휴일 상담 여부는 공식 안내에 따로 적혀 있지 않습니다. "
+                "공휴일에 전화하기 전에 공식 홈페이지의 운영시간 안내를 확인하세요.")
+    vague = ("확인하지 못했습니다", "표기가 없어", "단정하지")
+    for sent in re.split(r"(?<=\.)\s+", note):
+        sent = sent.strip()
+        if "공휴일" not in sent or any(k in sent for k in vague):
+            continue
+        if sent.endswith("."):
+            sent = sent[:-1]
+        return f"공식 안내에는 ‘{sent}’라고 적혀 있습니다."
+    return ("공휴일 상담 여부는 공식 안내에 따로 적혀 있지 않습니다. "
+            "공휴일에 전화하기 전에 공식 홈페이지의 운영시간 안내를 확인하세요.")
+
+
+def faq_with_weekend(n: dict) -> list[dict]:
+    """주말·공휴일 질문을 FAQ에 보강한다.
+
+    이미 토·일·공휴일을 다룬 질문이 있으면 같은 질문을 하나 더 만들지 않고,
+    그 답변에 빠진 공휴일 안내만 덧붙인다.
+    """
+    faq = [dict(f) for f in n["faq"]]
+    idx = next(
+        (i for i, f in enumerate(faq)
+         if any(k in f["q"] for k in ("토요일", "일요일", "주말", "공휴일"))),
+        None,
+    )
+    if idx is None:
+        faq.append({"q": "주말·공휴일에도 상담이 되나요?", "a": weekend_answer(n)})
+    elif "공휴일" not in faq[idx]["a"]:
+        faq[idx]["a"] = f"{faq[idx]['a'].rstrip()} {holiday_sentence(n)}"
+    return faq
+
+
 def phone_html(number: str) -> str:
     """큰 전화번호에서 하이픈만 Pretendard로 그려 숫자 폰트의 넓은 하이픈을 피한다."""
     parts = number.split("-")
@@ -257,6 +416,7 @@ def header(root: str) -> str:
     {LOGO.format(root=root)}
     <nav class="site-nav" aria-label="주요 메뉴">
       <a href="{root}/index.html#numbers">번호 찾기</a>
+      <a href="{root}/directory.html">전체 번호</a>
       <a href="{root}/guide/index.html">가이드</a>
       <a href="{root}/index.html#guide">확인 순서</a>
       <a href="{root}/about.html">서비스 소개</a>
@@ -288,6 +448,7 @@ def footer(data: dict, root: str) -> str:
         <p class="footer-title">안내</p>
         <a href="{root}/about.html">서비스 소개</a>
         <a href="{root}/guide/index.html">번호·ARS 가이드</a>
+        <a href="{root}/directory.html">전체 고객센터 목록</a>
         <a href="{root}/contact.html">문의·정보 제보</a>
         <a href="{root}/terms.html">이용약관·면책</a>
         <a href="{root}/privacy.html">개인정보 처리방침</a>
@@ -556,6 +717,16 @@ def build_index(data: dict) -> str:
   </div>
 </section>
 
+<section class="section section-alt">
+  <div class="wrap note-box">
+    <div>
+      <h2>{len(data['numbers'])}곳 전체 번호를 한 화면에서</h2>
+      <p>업체명·대표번호·운영시간만 모은 <a href="{root}/directory.html">전체 고객센터 목록</a>을 따로 만들었습니다. 훑어보다 필요한 이름을 누르면 발신 사유와 ARS 연결 방법까지 정리된 상세 페이지로 이동합니다.</p>
+    </div>
+    <a class="btn btn-ghost" href="{root}/directory.html">전체 번호 목록 보기</a>
+  </div>
+</section>
+
 <section class="section section-note">
   <div class="wrap note-box">
     <div>
@@ -635,6 +806,8 @@ def build_number(data: dict, n: dict) -> str:
     root = "../.."
     cat = next(c for c in data["categories"] if c["slug"] == n["category"])
     related = [x for x in data["numbers"] if x["category"] == n["category"] and x["slug"] != n["slug"]][:4]
+    faq = faq_with_weekend(n)
+    inquiries = "".join(f'<li class="tag-chip">{esc(c)}</li>' for c in inquiry_chips(n))
 
     reasons = "".join(
         f'<li><span class="reason-no">{i}</span><div><strong>{esc(r["title"])}</strong><p>{esc(r["detail"])}</p></div></li>'
@@ -691,7 +864,7 @@ def build_number(data: dict, n: dict) -> str:
     )
     faq_html = "".join(
         f"<details class=\"faq\"><summary>{esc(f['q'])}</summary><div class=\"faq-a\">{esc(f['a'])}</div></details>"
-        for f in n["faq"]
+        for f in faq
     )
     guide_by_slug = {g["slug"]: g for g in GUIDES}
     aside_guides = "".join(
@@ -707,7 +880,7 @@ def build_number(data: dict, n: dict) -> str:
         "mainEntity": [
             {"@type": "Question", "name": f["q"],
              "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
-            for f in n["faq"]
+            for f in faq
         ],
     }
     crumb_ld = {
@@ -785,6 +958,12 @@ def build_number(data: dict, n: dict) -> str:
         </div>
       </section>
 
+      <section class="content-block" id="inquiry">
+        <h2>자주 찾는 문의</h2>
+        <p class="muted">이 번호로 연결해 주로 묻는 문의 유형입니다. 아래 처리 순서와 함께 보세요.</p>
+        <ul class="tag-chips">{inquiries}</ul>
+      </section>
+
       <section class="content-block" id="hours">
         <h2>운영시간</h2>
         {hours_table(n)}
@@ -849,10 +1028,114 @@ def build_number(data: dict, n: dict) -> str:
 </main>"""
 
     variants = f" ({n['digits']})" if '-' in n['number'] else ""
-    title = f"{n['name']} {n['number']}{variants} 고객센터 전화번호·운영시간 | 콜체크"
+    title = f"{n['name']} 고객센터 전화번호 {n['number']} · 상담원 연결·운영시간 | 콜체크"
     desc = (f"{n['name']} 공식 고객센터 {n['number']}{variants} 전화번호와 운영시간, "
             "전화가 오는 이유, ARS 연결 방법을 정리했습니다. 다시 걸어도 되는지 바로 확인하세요.")
     return page(title, desc, root, body, data, url_for(base, n["slug"]), extra, "page-number")
+
+
+def build_directory(data: dict) -> str:
+    """전체 고객센터를 카테고리별로 한 화면에 모은 목록.
+
+    상세 페이지로 들어가는 내부 링크를 한 장에 모아 두면, 검색 로봇이 106개 상세를
+    더 빠짐없이 발견한다. 이용자에게는 번호만 빨리 훑어보는 용도다.
+    """
+    base = data["site"]["base_url"]
+    root = "."
+    total = len(data["numbers"])
+
+    jump = "".join(
+        f'<a class="dir-jump-link" href="#dir-{c["slug"]}">{icon(c["icon"], "ico ico-sm")}'
+        f'<span class="dir-jump-name">{esc(c["name"])}</span>'
+        f'<b>{len([n for n in data["numbers"] if n["category"] == c["slug"]])}</b></a>'
+        for c in data["categories"]
+    )
+
+    blocks = ""
+    for c in data["categories"]:
+        items = [n for n in data["numbers"] if n["category"] == c["slug"]]
+        rows = "".join(dir_row(n, root) for n in items)
+        blocks += f"""<section class="dir-block" id="dir-{c['slug']}">
+  <div class="dir-block-head">
+    <h2>{icon(c['icon'], 'ico')}{esc(c['name'])}</h2>
+    <p>{esc(c['description'])}</p>
+    <a class="text-link" href="{root}/category/{c['slug']}/index.html">카테고리 페이지<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></a>
+  </div>
+  <p class="dir-row dir-row-head" aria-hidden="true"><span>업체·기관</span><span>대표번호</span><span>운영시간</span></p>
+  <ul class="dir-list">{rows}</ul>
+</section>"""
+
+    body = f"""<main>
+<section class="page-head">
+  <div class="wrap">
+    <nav class="crumb" aria-label="위치"><a href="{root}/index.html">콜체크</a><span>/</span><span>전체 번호 목록</span></nav>
+    <p class="kicker">전체 목록</p>
+    <h1>고객센터 대표번호 {total}곳 한눈에 보기</h1>
+    <p class="page-sub">가전·통신·카드·보험·택배·쇼핑·항공·공공 {len(data['categories'])}개 분야의 공식 대표번호와 요약 운영시간을 모았습니다. 이름을 누르면 전화가 오는 이유와 ARS 연결 방법까지 정리된 상세 페이지로 이동합니다.</p>
+    <ul class="dir-facts">
+      <li><strong>{total}</strong><span>공식 번호</span></li>
+      <li><strong>{len(data['categories'])}</strong><span>카테고리</span></li>
+      <li><strong>{short_date(VERIFIED_ON)}</strong><span>최종 확인</span></li>
+    </ul>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <form class="search-mid" role="search" action="{root}/index.html" method="get">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <input type="search" name="q" placeholder="번호·브랜드로 바로 찾기" aria-label="번호 또는 브랜드 검색">
+      <button type="submit">검색</button>
+    </form>
+    <div class="dir-jump" role="group" aria-label="카테고리 바로가기">{jump}</div>
+    {blocks}
+  </div>
+</section>
+<section class="section section-note">
+  <div class="wrap note-box">
+    <div>
+      <h2>번호와 운영시간은 바뀔 수 있습니다</h2>
+      <p>각 번호는 공식 홈페이지와 고객센터 안내 화면에서 확인해 정리했고, 확인일은 {fmt_date(VERIFIED_ON)}입니다. 목록에서 빠진 번호나 바뀐 시간은 <a href="{root}/contact.html">문의·정보 제보</a>로 알려주시면 대조해 반영하겠습니다.</p>
+    </div>
+    <a class="btn btn-ghost" href="{root}/guide/missed-call-checklist/index.html">다시 걸기 전 5단계</a>
+  </div>
+</section>
+</main>"""
+
+    list_ld = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": f"고객센터 대표번호 {total}곳",
+        "numberOfItems": total,
+        "itemListElement": [
+            {"@type": "ListItem", "position": i,
+             "name": f"{n['name']} {n['number']}",
+             "url": url_for(base, n["slug"])}
+            for i, n in enumerate(data["numbers"], 1)
+        ],
+    }
+    crumb_ld = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "콜체크", "item": base + "/"},
+            {"@type": "ListItem", "position": 2, "name": "전체 번호 목록", "item": f"{base}/directory.html"},
+        ],
+    }
+    extra = (f'<script type="application/ld+json">{json.dumps(list_ld, ensure_ascii=False)}</script>\n'
+             f'<script type="application/ld+json">{json.dumps(crumb_ld, ensure_ascii=False)}</script>')
+
+    title = f"고객센터 대표번호 전체 목록 {total}곳 · 운영시간 한눈에 | 콜체크"
+    desc = (f"가전·통신·카드·보험·택배·쇼핑·항공·공공 {len(data['categories'])}개 분야 "
+            f"{total}곳의 공식 고객센터 대표번호와 운영시간을 카테고리별로 한 화면에 정리했습니다.")
+    return page(title, desc, root, body, data, f"{base}/directory.html", extra, "page-doc page-directory")
+
+
+def dir_row(n: dict, root: str) -> str:
+    return (f'<li class="dir-row">'
+            f'<a class="dir-name" href="{root}/{path_for(n["slug"])}index.html">{esc(n["name"])}</a>'
+            f'<a class="dir-phone" href="tel:{esc(n["tel"])}">{esc(n["number"])}</a>'
+            f'<span class="dir-hours">{esc(hours_short(n))}</span>'
+            f'</li>')
 
 
 def build_about(data: dict) -> str:
@@ -1116,8 +1399,8 @@ def build_404(data: dict) -> str:
 
 def build_sitemap(data: dict) -> str:
     base = data["site"]["base_url"]
-    urls = ["/", "/about.html", "/contact.html", "/terms.html", "/privacy.html", "/guide/"]
-    priorities = {"/": "1.0", "/about.html": "0.4", "/contact.html": "0.4",
+    urls = ["/", "/directory.html", "/about.html", "/contact.html", "/terms.html", "/privacy.html", "/guide/"]
+    priorities = {"/": "1.0", "/directory.html": "0.8", "/about.html": "0.4", "/contact.html": "0.4",
                   "/terms.html": "0.2", "/privacy.html": "0.2", "/guide/": "0.7"}
     urls = [(u, priorities[u]) for u in urls]
     for g in GUIDES:
@@ -1158,6 +1441,7 @@ def main() -> None:
     cat_map = {c["slug"]: c for c in data["categories"]}
 
     write(ROOT / "index.html", build_index(data))
+    write(ROOT / "directory.html", build_directory(data))
     for c in data["categories"]:
         write(ROOT / "category" / c["slug"] / "index.html", build_category(data, c))
     for n in data["numbers"]:
