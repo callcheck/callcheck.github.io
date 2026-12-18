@@ -16,8 +16,10 @@ from pathlib import Path
 
 from guides import GUIDES as BASE_GUIDES
 from guides_extra import NEW_GUIDES
+from guides_hub import HUBS as HUB_GUIDES
 
-GUIDES = BASE_GUIDES + NEW_GUIDES
+# 총정리 리포트(허브)를 먼저 보여 주고, 기존 실전 가이드를 뒤에 둔다.
+GUIDES = HUB_GUIDES + BASE_GUIDES + NEW_GUIDES
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "numbers.json"
 SITE_NAME = "콜체크"
@@ -300,14 +302,14 @@ BUSY_BY_CATEGORY = {
 }
 
 GUIDES_FOR_CATEGORY = {
-    "appliance": ["ars-fast-connect", "fake-support-check"],
-    "telecom": ["telecom-spam-block", "prefix-070-050-001-006"],
-    "finance": ["call-center-busy-hours", "billing-subscription-inquiry"],
-    "delivery": ["delivery-sms-smishing", "delivery-claim-steps"],
-    "shopping": ["billing-subscription-inquiry", "non-call-alternatives"],
-    "public": ["call-center-busy-hours", "missed-call-checklist"],
-    "insurance": ["call-center-busy-hours", "voice-phishing-response"],
-    "travel": ["call-center-busy-hours", "non-call-alternatives"],
+    "appliance": ["070-1588-missed-call-scam-report", "ars-fast-connect", "fake-support-check"],
+    "telecom": ["070-1588-missed-call-scam-report", "telecom-spam-block", "prefix-070-050-001-006"],
+    "finance": ["credit-card-loss-hotline", "bank-customer-service-numbers", "070-1588-missed-call-scam-report"],
+    "delivery": ["delivery-parcel-customer-service", "delivery-sms-smishing", "delivery-claim-steps"],
+    "shopping": ["070-1588-missed-call-scam-report", "billing-subscription-inquiry", "non-call-alternatives"],
+    "public": ["070-1588-missed-call-scam-report", "call-center-busy-hours", "missed-call-checklist"],
+    "insurance": ["070-1588-missed-call-scam-report", "call-center-busy-hours", "voice-phishing-response"],
+    "travel": ["070-1588-missed-call-scam-report", "call-center-busy-hours", "non-call-alternatives"],
 }
 
 LUNCH_RE = re.compile(r"점심\s*(\d{2}:\d{2}~\d{2}:\d{2})")
@@ -699,7 +701,7 @@ def build_index(data: dict) -> str:
         <p class="kicker">가이드</p>
         <h2>번호를 읽는 법부터 차근차근</h2>
       </div>
-      <p class="section-desc">부재중 전화와 고객센터를 다루는 실전 글 {len(GUIDES)}편입니다.</p>
+      <p class="section-desc">총정리 리포트와 실전 가이드 {len(GUIDES)}편입니다.</p>
     </div>
     <div class="guide-grid">{''.join(guide_card(g, root) for g in GUIDES)}</div>
   </div>
@@ -872,7 +874,7 @@ def build_number(data: dict, n: dict) -> str:
         for slug in GUIDES_FOR_CATEGORY.get(n["category"], []) if slug in guide_by_slug
     )
 
-    keywords_meta = ", ".join([n["name"], n["number"], n["digits"], "고객센터", "전화번호", "운영시간"] + n.get("keywords", [])[:6])
+    keywords_meta = ", ".join([n["name"], n["number"], n["digits"], "고객센터", "전화번호", "운영시간", "부재중", "발신 사유", "스팸 확인"] + n.get("keywords", [])[:6])
 
     faq_ld = {
         "@context": "https://schema.org",
@@ -1028,9 +1030,9 @@ def build_number(data: dict, n: dict) -> str:
 </main>"""
 
     variants = f" ({n['digits']})" if '-' in n['number'] else ""
-    title = f"{n['name']} 고객센터 전화번호 {n['number']} · 상담원 연결·운영시간 | 콜체크"
-    desc = (f"{n['name']} 공식 고객센터 {n['number']}{variants} 전화번호와 운영시간, "
-            "전화가 오는 이유, ARS 연결 방법을 정리했습니다. 다시 걸어도 되는지 바로 확인하세요.")
+    title = f"{n['number']} {n['name']} 고객센터 전화번호 · 부재중 발신 사유·스팸 확인 | 콜체크"
+    desc = (f"{n['number']} {n['name']} 고객센터 전화번호{variants}입니다. 부재중 전화가 왔을 때 "
+            f"발신 사유와 스팸·사칭 여부, 운영시간, 상담원 연결 방법을 바로 확인하세요. {n['tagline']}.")
     return page(title, desc, root, body, data, url_for(base, n["slug"]), extra, "page-number")
 
 
@@ -1088,6 +1090,15 @@ def build_directory(data: dict) -> str:
     </form>
     <div class="dir-jump" role="group" aria-label="카테고리 바로가기">{jump}</div>
     {blocks}
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="kicker">총정리 리포트</p><h2>업종별 고객센터 번호 총정리</h2></div>
+      <p class="section-desc">카드 분실, 은행, 택배, 070·1588 번호를 비교표로 정리한 허브 페이지입니다.</p>
+    </div>
+    <div class="mini-grid">{''.join(f'<a class="mini-link two-line" href="{root}/guide/{h["slug"]}/index.html"><span>{esc(h["title"])}</span><strong>{esc(h["kicker"])}</strong></a>' for h in HUB_GUIDES)}</div>
   </div>
 </section>
 <section class="section section-note">
@@ -1301,6 +1312,66 @@ def build_terms(data: dict) -> str:
     return page(title, desc, ".", body, data, f"{base}/terms.html", "", "page-doc")
 
 
+def hub_table_html(tbl: dict, data: dict, root: str) -> str:
+    """총정리 리포트의 비교표를 만든다.
+
+    rows에 slug를 적은 표는 data/numbers.json의 업체명·대표번호·운영시간을 끌어와
+    상세 페이지 링크와 tel 링크를 자동으로 붙인다.
+    auto="prefix_counts" 표는 등록 번호의 앞자리 분포를 빌드 시점 데이터로 센다.
+    """
+    by_slug = {n["slug"]: n for n in data["numbers"]}
+    total = len(data["numbers"])
+    head = "".join(f'<th scope="col">{esc(c)}</th>' for c in tbl["columns"])
+    rows_html = ""
+    if tbl.get("auto") == "prefix_counts":
+        for spec in tbl.get("prefixes", []):
+            code = spec["code"]
+            matched = [n for n in data["numbers"] if digits_of(n["number"]).startswith(code)]
+            examples = ", ".join(
+                f'{n["name"]} {n["number"]}' for n in matched[:spec.get("example_count", 3)]
+            )
+            share = f"{len(matched) / total * 100:.1f}%" if total else "0.0%"
+            cells = [
+                f'<b class="hub-prefix">{esc(spec.get("label", code))}</b>',
+                f'{len(matched)}곳 <span class="hub-share">{share}</span>',
+                esc(examples) if examples else "—",
+                esc(spec.get("note", "")),
+            ]
+            rows_html += "<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>"
+    else:
+        for r in tbl.get("rows", []):
+            n = by_slug.get(r["slug"])
+            if not n:
+                continue
+            link = f'{root}/number/{n["slug"]}/index.html'
+            extras = r.get("extra") or []
+            if isinstance(extras, str):
+                extra_html = esc(extras)
+            else:
+                parts = []
+                for num, label in extras:
+                    parts.append(
+                        f'<span class="hub-alt"><a href="tel:{esc(digits_of(num))}">{esc(num)}</a>'
+                        f'<span class="hub-extra">{esc(label)}</span></span>'
+                    )
+                extra_html = "".join(parts) if parts else "—"
+            hours = esc(r.get("hours") or n["hours"]["weekday"])
+            rows_html += (
+                f'<tr><td><a class="hub-name" href="{link}">{esc(n["name"])}</a></td>'
+                f'<td><a href="tel:{esc(n["tel"])}">{esc(n["number"])}</a></td>'
+                f'<td>{extra_html}</td><td class="hub-hours">{hours}</td>'
+                f'<td><a class="hub-go" href="{link}">상세 보기</a></td></tr>'
+            )
+    heading = f'<h3 class="hub-table-title">{esc(tbl["heading"])}</h3>' if tbl.get("heading") else ""
+    note = f'<p class="hours-note">{esc(tbl["note"])}</p>' if tbl.get("note") else ""
+    hint = '<p class="hub-scroll-hint">좌우로 밀어 표 전체를 볼 수 있습니다.</p>'
+    return (
+        f'<div class="hub-table-block">{heading}{hint}'
+        f'<div class="ars-table-wrap hub-table-wrap"><table class="ars-table hub-table">'
+        f'<thead><tr>{head}</tr></thead><tbody>{rows_html}</tbody></table></div>{note}</div>'
+    )
+
+
 def build_guide_index(data: dict) -> str:
     base = data["site"]["base_url"]
     cards = "".join(guide_card(g, "..") for g in GUIDES)
@@ -1310,7 +1381,7 @@ def build_guide_index(data: dict) -> str:
     <nav class="crumb" aria-label="위치"><a href="../index.html">콜체크</a><span>/</span><span>가이드</span></nav>
     <p class="kicker">정보 가이드</p>
     <h1>번호와 고객센터를 다루는 법</h1>
-    <p class="page-sub">앞자리 읽기부터 사칭 구별, 부재중 전화 확인, 스팸·스미싱 대응, 보이스피싱·결제 문의, ARS·비대면 상담까지 {len(GUIDES)}편으로 정리했습니다.</p>
+    <p class="page-sub">업종별 번호를 비교표로 정리한 총정리 리포트와 함께, 앞자리 읽기부터 사칭 구별, 부재중 전화 확인, 스팸·스미싱 대응, 보이스피싱·결제 문의, ARS·비대면 상담까지 {len(GUIDES)}편으로 정리했습니다.</p>
   </div>
 </section>
 <section class="section">
@@ -1327,15 +1398,72 @@ def build_guide_index(data: dict) -> str:
 def build_guide(data: dict, g: dict) -> str:
     base = data["site"]["base_url"]
     root = "../.."
+    tables_by_after: dict[int, list[str]] = {}
+    for t in g.get("tables", []):
+        tables_by_after.setdefault(int(t.get("after", 0)), []).append(hub_table_html(t, data, root))
+
     sections = ""
-    for h2, paragraphs in g["sections"]:
+    for idx, section in enumerate(g["sections"]):
+        h2, paragraphs = section[0], section[1]
+        bullets = section[2] if len(section) > 2 else []
         body = "".join(f"<p>{rich(p, root)}</p>" for p in paragraphs)
+        if bullets:
+            body += '<ul class="prose-list">' + "".join(f"<li>{rich(b, root)}</li>" for b in bullets) + "</ul>"
         sections += f"<h2>{esc(h2)}</h2>{body}"
+        sections += "".join(tables_by_after.get(idx, []))
+
+    extra_head = ""
+    faq = g.get("faq") or []
+    if faq:
+        faq_html = "".join(
+            f'<details class="faq"><summary>{esc(f["q"])}</summary><div class="faq-a">{esc(f["a"])}</div></details>'
+            for f in faq
+        )
+        sections += f'<h2 class="hub-faq-heading">자주 묻는 질문</h2><div class="faq-list">{faq_html}</div>'
+        faq_ld = {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": f["q"],
+                 "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
+                for f in faq
+            ],
+        }
+        crumb_ld = {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "콜체크", "item": base + "/"},
+                {"@type": "ListItem", "position": 2, "name": "가이드", "item": base + "/guide/"},
+                {"@type": "ListItem", "position": 3, "name": g["title"], "item": f"{base}/guide/{g['slug']}/"},
+            ],
+        }
+        extra_head = (
+            f'<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>\n'
+            f'<script type="application/ld+json">{json.dumps(crumb_ld, ensure_ascii=False)}</script>'
+        )
+
+    by_slug = {n["slug"]: n for n in data["numbers"]}
+    related_items = g.get("related")
+    if related_items is None and g.get("tables"):
+        seen: set[str] = set()
+        related_items = []
+        for t in g["tables"]:
+            for r in t.get("rows", []):
+                slug = r.get("slug")
+                if slug and slug not in seen and slug in by_slug:
+                    seen.add(slug)
+                    n = by_slug[slug]
+                    related_items.append({
+                        "slug": slug,
+                        "label": f"{n['name']} {n['number']}",
+                        "note": n["category_name"],
+                    })
     related = ""
-    if g.get("related"):
+    if related_items:
         cards = "".join(
             f'<a class="mini-link" href="{root}/number/{r["slug"]}/index.html"><span>{esc(r["label"])}</span><strong>{esc(r["note"])}</strong></a>'
-            for r in g["related"]
+            for r in related_items
         )
         related = f"""<section class="section section-alt">
   <div class="wrap">
@@ -1376,7 +1504,7 @@ def build_guide(data: dict, g: dict) -> str:
 </section>
 </main>"""
     title = f"{g['title']} | 콜체크"
-    return page(title, g["description"], "../..", body, data, f"{base}/guide/{g['slug']}/", "", "page-doc")
+    return page(title, g["description"], "../..", body, data, f"{base}/guide/{g['slug']}/", extra_head, "page-doc")
 
 
 def build_404(data: dict) -> str:

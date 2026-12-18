@@ -555,6 +555,35 @@ img, svg { display: block; }
 .prose-list li { position: relative; padding-left: 14px; font-size: 15px; line-height: 1.8; color: #3d5166; }
 .prose-list li::before { content: ""; position: absolute; left: 0; top: 11px; width: 4px; height: 4px; border-radius: 50%; background: var(--blue); }
 
+/* hub report tables */
+.hub-table-block { min-width: 0; max-width: 100%; margin: 20px 0 6px; }
+.hub-scroll-hint { display: none; }
+@media (min-width: 960px) {
+  .prose .hub-table-block { width: min(1040px, calc(100vw - 48px)); max-width: none; margin-left: 50%; transform: translateX(-50%); }
+}
+@media (max-width: 760px) {
+  .hub-scroll-hint { display: block; margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+}
+.hub-table-block .hours-note { max-width: 760px; }
+.hub-table-title { font-size: 16.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.03em; margin: 0 0 10px; }
+.hub-table-wrap { border: 1px solid var(--line); border-radius: 8px; }
+.hub-table { border: 0; min-width: 660px; }
+.hub-table thead th { background: #f7f9fc; color: #51657a; font-size: 12.8px; font-weight: 700; white-space: nowrap; }
+.hub-table td { vertical-align: top; font-size: 13.5px; line-height: 1.6; color: var(--ink); font-weight: 600; }
+.hub-table td:first-child { white-space: nowrap; }
+.hub-table td.hub-hours { font-weight: 500; color: #33475c; }
+.hub-table .hub-name { color: var(--navy); font-weight: 700; }
+.hub-table .hub-name:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+.hub-table a[href^="tel:"] { color: var(--blue); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hub-table .hub-alt { display: block; }
+.hub-table .hub-alt + .hub-alt { margin-top: 5px; }
+.hub-table .hub-extra { display: block; font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.45; white-space: normal; }
+.hub-table .hub-go { color: var(--blue); font-weight: 700; white-space: nowrap; font-size: 13px; }
+.hub-prefix { font-family: var(--num); font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; }
+.hub-share { color: var(--muted); font-weight: 500; font-size: 12px; }
+.hub-faq-heading { margin-top: 34px !important; }
+.prose .faq-list { margin-top: 12px; }
+
 .page-cat .section { padding-top: 34px; }
 .page-cat .num-card-cat { display: none; }
 
