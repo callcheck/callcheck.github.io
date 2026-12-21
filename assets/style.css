@@ -489,6 +489,22 @@ img, svg { display: block; }
 .link-card:hover { border-color: var(--blue); color: var(--blue); }
 .link-card:hover svg { color: var(--blue); }
 
+/* related numbers — 상세 페이지 하단 '같은 분야 관련 번호' */
+.related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.related-card {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe;
+  transition: border-color 0.15s, background 0.15s;
+}
+.related-card:hover { border-color: #9fb5cf; background: #f8fbff; }
+.related-card-cat { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+.related-card-name { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+.related-card-phone {
+  font-family: var(--num); font-size: 16px; font-weight: 800; color: var(--navy);
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 1.35;
+}
+.related-card-desc { margin-top: 2px; font-size: 12.8px; line-height: 1.55; color: #56687b; }
+
 .caution-list { display: flex; flex-direction: column; gap: 8px; }
 .caution-list li {
   position: relative; padding: 13px 16px 13px 42px; border-radius: 7px;
@@ -675,6 +691,7 @@ img, svg { display: block; }
   .content-block h2 { font-size: 19px; }
   .timing-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .link-grid { grid-template-columns: 1fr; }
+  .related-grid { grid-template-columns: 1fr; }
   .detail-aside { flex-direction: column; }
   .footer-grid { flex-direction: column; gap: 26px; }
   .footer-links { gap: 40px; }

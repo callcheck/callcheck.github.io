@@ -312,6 +312,153 @@ GUIDES_FOR_CATEGORY = {
     "travel": ["070-1588-missed-call-scam-report", "call-center-busy-hours", "non-call-alternatives"],
 }
 
+# ---------------------------------------------------------------- 관련 번호 묶음
+# 상세 페이지 하단 '관련 번호'는 카테고리(8개)보다 좁은 '같은 분야' 기준으로 묶는다.
+# 앞에 나오는 묶음이 그 번호의 주 묶음이고, 뒤에 적어 겹쳐 넣은 번호는 다른 페이지의
+# 관련 번호로만 등장한다(예: 보일러 페이지의 위니아·위닉스).
+RELATED_TOPICS = [
+    {"id": "telecom", "label": "통신 3사·알뜰폰·인터넷TV", "slugs": [
+        "skt-1599-0011", "kt-100", "lguplus-101", "skbroadband-106",
+        "ktmmobile-1899-5000", "uplusumobile-1644-5353", "sk7mobile-1599-0999",
+        "skylife-1588-3002", "lghellovision-1855-1000", "dlive-1644-1100",
+    ], "core": ["skt-1599-0011", "kt-100", "lguplus-101", "skbroadband-106"]},
+    {"id": "appliance-as", "label": "가전 AS·출장수리", "slugs": [
+        "samsung-service-1588-3366", "lg-service-1544-7777", "winia-1588-9588",
+        "dyson-1588-4253", "bosch-1899-4636", "winix-1544-5081",
+    ]},
+    {"id": "appliance-rental", "label": "주방가전·정수기 렌탈", "slugs": [
+        "cuckoo-1588-8899", "cuchen-1577-2797", "coway-1588-5200",
+        "skmagic-1600-1661", "chungho-1588-2290",
+    ]},
+    {"id": "appliance-heating", "label": "보일러·냉난방", "slugs": [
+        "kdnavien-1588-1144", "kiturami-1588-9000", "rinnai-1544-3651",
+        "winia-1588-9588", "winix-1544-5081",
+    ]},
+    {"id": "appliance-it", "label": "노트북·컴퓨터·모바일", "slugs": [
+        "apple-080-330-8877", "hp-1588-3003", "lenovo-1670-0088",
+        "asus-1566-6868", "samsung-service-1588-3366",
+    ]},
+    {"id": "appliance-home", "label": "가구·침대·홈리빙", "slugs": [
+        "simmons-1899-8182", "hanssem-1688-4945", "coway-1588-5200",
+        "skmagic-1600-1661", "chungho-1588-2290", "winix-1544-5081",
+    ]},
+    {"id": "finance-bank", "label": "은행·인터넷뱅킹", "slugs": [
+        "kbbank-1588-9999", "shinhanbank-1599-8000", "kakaobank-1599-3333",
+        "wooribank-1588-5000", "hanabank-1588-1111", "nhbank-1661-3000",
+        "ibkbank-1566-2566", "tossbank-1661-7654", "kbank-1522-1000",
+        "toss-1599-4905",
+    ]},
+    {"id": "finance-card", "label": "카드·결제·분실신고", "slugs": [
+        "samsungcard-1588-8700", "hyundaicard-1577-6000", "shinhancard-1544-7000",
+        "kbcard-1588-1688", "lottecard-1588-8100", "hanacard-1800-1111",
+        "wooricard-1588-9955", "nhcard-1644-4000", "bccard-1588-4000",
+    ]},
+    {"id": "delivery-domestic", "label": "국내 택배", "slugs": [
+        "cjlogistics-1588-1255", "epost-1588-1300", "hanjin-1588-0011",
+        "ilogen-1588-9988", "lotteglogis-1588-2121", "kdexp-1899-5368",
+        "daesintb-043-222-4582",
+    ]},
+    {"id": "delivery-intl", "label": "국제특송·통관", "slugs": [
+        "dhl-1588-0001", "fedex-02-3496-7777", "ups-1588-6886",
+        "epost-1588-1300", "cjlogistics-1588-1255",
+    ]},
+    {"id": "shopping-online", "label": "온라인 쇼핑·홈쇼핑", "slugs": [
+        "coupang-1577-7011", "ssg-1577-3419", "gmarket-1566-5701",
+        "11st-1599-0110", "oliveyoung-1577-4887", "musinsa-1544-7199",
+        "daisomall-1599-2211", "gsshop-080-414-4545", "cjonstyle-1644-2525",
+        "hyundaihmall-1600-0000", "lotteimall-1899-4000",
+    ]},
+    {"id": "shopping-ott", "label": "OTT·구독", "slugs": [
+        "netflix-003083210161", "tving-1670-1525", "wavve-1599-3709",
+        "naver-1588-3820", "coupang-1577-7011", "apple-080-330-8877",
+    ]},
+    {"id": "shopping-food", "label": "배달·숙박·레저", "slugs": [
+        "baemin-1600-0987", "kurly-1644-1107", "nol-1644-1346",
+        "yeogi-1670-6250", "socar-1661-3315",
+    ]},
+    {"id": "public-welfare", "label": "복지·건강·노동 상담", "slugs": [
+        "nhis-1577-1000", "nps-1355", "moel-1350", "comwel-1588-0075",
+        "bogo129-129", "kdca-1339",
+    ]},
+    {"id": "public-civil", "label": "민원·세금·공공 안내", "slugs": [
+        "nts-126", "police-182", "gov24-1588-2188", "call110-110",
+        "kepco-123", "koroad-1577-1120", "nec-1390",
+    ]},
+    {"id": "insurance-damage", "label": "자동차·손해보험", "slugs": [
+        "samsungfire-1588-5114", "hyundaihi-1588-5656", "dbins-1588-0100",
+        "kbinsure-1544-0114", "meritzfire-1566-7711",
+    ]},
+    {"id": "insurance-life", "label": "생명보험·증권", "slugs": [
+        "samsunglife-1588-3114", "hanwhalife-1588-6363", "kyobolife-1588-1001",
+        "kiwoom-1544-9000", "miraeasset-1588-6800", "koreainvest-1544-5000",
+        "nhsec-1544-0000",
+    ]},
+    {"id": "travel-air", "label": "항공사 예약·환불", "slugs": [
+        "koreanair-1588-2001", "asiana-1588-8000", "jejuair-1599-1500",
+        "jinair-1600-6200", "tway-1688-8686",
+    ]},
+    {"id": "travel-car", "label": "자동차·정비", "slugs": [
+        "hyundai-080-600-6000", "kia-080-200-2000", "tesla-080-617-1399",
+        "bmw-080-700-8000", "benz-080-001-1886",
+    ]},
+]
+
+RELATED_TOPIC_BY_SLUG: dict[str, dict] = {}
+for _topic in RELATED_TOPICS:
+    for _slug in _topic["slugs"]:
+        RELATED_TOPIC_BY_SLUG.setdefault(_slug, _topic)
+
+
+def related_numbers(data: dict, n: dict, limit: int = 6) -> tuple[list[dict], str]:
+    """상세 페이지 하단 '관련 번호'로 보여 줄 같은 분야 번호 4~6개와 분야 이름.
+
+    주 묶음 안에서 자기 자리 다음 번호부터 돌아가며 고른다. 묶음이 커도 페이지마다
+    다른 번호가 걸려 내부 링크가 한쪽으로 쏠리지 않는다.
+    """
+    by_slug = {x["slug"]: x for x in data["numbers"]}
+    topic = RELATED_TOPIC_BY_SLUG.get(n["slug"])
+    picks: list[dict] = []
+    if topic and n["slug"] in topic["slugs"]:
+        members = topic["slugs"]
+        start = members.index(n["slug"]) + 1
+        # 묶음에 core가 있으면 가장 먼저 보여 준다(예: 통신 묶음은 3사·SK브로드밴드를 권함).
+        order = list(topic.get("core", [])) + members[start:] + members[:start - 1]
+        for slug in order:
+            x = by_slug.get(slug)
+            if x and x["slug"] != n["slug"] and x not in picks:
+                picks.append(x)
+    # 묶음이 없거나 4개가 안 되면 같은 카테고리의 다른 번호로 채운다.
+    if len(picks) < 4:
+        for x in data["numbers"]:
+            if x["category"] == n["category"] and x["slug"] != n["slug"] and x not in picks:
+                picks.append(x)
+            if len(picks) >= limit:
+                break
+    label = topic["label"] if topic else n["category_name"]
+    return picks[:limit], label
+
+
+def related_block(data: dict, n: dict, root: str) -> str:
+    """상세 페이지 하단 '관련 번호' 섹션 — 같은 분야 번호로 이어지는 내부 링크 묶음."""
+    picks, label = related_numbers(data, n)
+    if not picks:
+        return ""
+    cat_map = {c["slug"]: c for c in data["categories"]}
+    cards = "".join(
+        f'<a class="related-card" href="{root}/{path_for(x["slug"])}index.html">'
+        f'<span class="related-card-cat">{esc(cat_map[x["category"]]["short"])}</span>'
+        f'<strong class="related-card-name">{esc(x["name"])}</strong>'
+        f'<span class="related-card-phone">{esc(x["number"])}</span>'
+        f'<span class="related-card-desc">{esc(x["tagline"])}</span></a>'
+        for x in picks
+    )
+    return f"""<section class="content-block" id="related-numbers">
+        <h2>관련 번호</h2>
+        <p class="muted">‘{esc(label)}’ 분야에서 함께 찾는 번호입니다. 검색한 번호로 해결이 안 되면 아래 번호도 확인해 보세요.</p>
+        <div class="related-grid">{cards}</div>
+      </section>"""
+
+
 LUNCH_RE = re.compile(r"점심\s*(\d{2}:\d{2}~\d{2}:\d{2})")
 
 
@@ -806,6 +953,7 @@ def hours_table(n: dict) -> str:
 def build_number(data: dict, n: dict) -> str:
     base = data["site"]["base_url"]
     root = "../.."
+    verified = n.get("verified_on") or VERIFIED_ON
     cat = next(c for c in data["categories"] if c["slug"] == n["category"])
     related = [x for x in data["numbers"] if x["category"] == n["category"] and x["slug"] != n["slug"]][:4]
     faq = faq_with_weekend(n)
@@ -996,9 +1144,11 @@ def build_number(data: dict, n: dict) -> str:
         <div class="faq-list">{faq_html}</div>
       </section>
 
+      {related_block(data, n, root)}
+
       <section class="content-block" id="source">
         <h2>출처와 확인일</h2>
-        <p class="muted">{esc(n['name'])} 공식 안내를 {fmt_date(VERIFIED_ON)}에 확인해 정리했습니다. 번호와 운영시간은 사정에 따라 바뀔 수 있으니 중요한 업무 전에는 공식 페이지에서 다시 확인하세요.</p>
+        <p class="muted">{esc(n['name'])} 공식 안내를 {fmt_date(verified)}에 확인해 정리했습니다. 번호와 운영시간은 사정에 따라 바뀔 수 있으니 중요한 업무 전에는 공식 페이지에서 다시 확인하세요.</p>
         <a class="source-link" href="{esc(n['official_url'])}" target="_blank" rel="noopener noreferrer">{esc(n['official_url'])}</a>
       </section>
     </div>
@@ -1011,7 +1161,7 @@ def build_number(data: dict, n: dict) -> str:
           <div><dt>평일</dt><dd{' class="unknown"' if '확인' in n['hours']['weekday'] else ''}>{esc(n['hours']['weekday'])}</dd></div>
           <div><dt>토요일</dt><dd{' class="unknown"' if '확인' in n['hours']['saturday'] else ''}>{esc(n['hours']['saturday'])}</dd></div>
           <div><dt>일요일</dt><dd{' class="unknown"' if '확인' in n['hours']['sunday'] else ''}>{esc(n['hours']['sunday'])}</dd></div>
-          <div><dt>확인일</dt><dd>{fmt_date(VERIFIED_ON)}</dd></div>
+          <div><dt>확인일</dt><dd>{fmt_date(verified)}</dd></div>
         </dl>
         <a class="btn btn-navy btn-block" href="tel:{esc(n['tel'])}">전화 걸기</a>
       </div>
@@ -1039,7 +1189,7 @@ def build_number(data: dict, n: dict) -> str:
 def build_directory(data: dict) -> str:
     """전체 고객센터를 카테고리별로 한 화면에 모은 목록.
 
-    상세 페이지로 들어가는 내부 링크를 한 장에 모아 두면, 검색 로봇이 106개 상세를
+    상세 페이지로 들어가는 내부 링크를 한 장에 모아 두면, 검색 로봇이 모든 번호 상세를
     더 빠짐없이 발견한다. 이용자에게는 번호만 빨리 훑어보는 용도다.
     """
     base = data["site"]["base_url"]
@@ -1536,7 +1686,7 @@ def build_sitemap(data: dict) -> str:
     for c in data["categories"]:
         urls.append((f"/category/{c['slug']}/", "0.7"))
     for n in data["numbers"]:
-        urls.append((f"/{path_for(n['slug'])}", "0.9"))
+        urls.append((f"/{path_for(n['slug'])}", "0.9", n.get("verified_on") or VERIFIED_ON))
     items = ""
     for entry in urls:
         loc, priority = entry[0], entry[1]

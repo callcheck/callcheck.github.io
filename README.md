@@ -8,7 +8,7 @@
 ```
 index.html                 메인(검색·카테고리·확인 순서)
 category/{slug}/index.html  카테고리별 목록 8개
-number/{slug}/index.html    번호 상세 106개 (정식 URL)
+number/{slug}/index.html    번호 상세 114개 (정식 URL)
 n/{slug}/index.html         구 경로 호환 리다이렉트(noindex)
 about.html / contact.html / terms.html / privacy.html / 404.html
 guide/index.html            정보 가이드 5편 목록
@@ -43,6 +43,7 @@ python3 -m http.server 8765     # 확인용
 - `badge`, `tagline`, `summary`
 - `hours` — `weekday` / `saturday` / `sunday` / `note`
 - `reasons` 3개, `callback`, `steps`, `online`, `cautions`, `faq`, `official_url`, `keywords`
+- `verified_on`(선택) — 다른 날 추가한 번호의 확인일(예: `2026-12-21`). 없으면 `VERIFIED_ON`을 씁니다.
 
 `ars`는 **공식 안내에서 확인된 단축번호만** 넣습니다. 확인하지 못했으면 비우고 `ars_note`에 그 사실을 적습니다.
 운영시간도 마찬가지로, 확인되지 않으면 `"공식 확인 필요"`로 표기합니다.
@@ -50,7 +51,7 @@ python3 -m http.server 8765     # 확인용
 ## 정보 확인 기준
 
 - 모든 번호·운영시간은 각 브랜드·기관의 공식 홈페이지, 고객센터 안내 화면, 공식 공지에서 확인했습니다.
-- 최종 확인일: **2026-12-13** (`build.py`의 `VERIFIED_ON`과 `data/numbers.json`의 `site.verified_on`).
+- 최종 확인일: **2026-12-13** (`build.py`의 `VERIFIED_ON`과 `data/numbers.json`의 `site.verified_on`). 2026-12-21에 추가한 번호 8곳은 항목별 `verified_on`으로 따로 표기합니다.
 - 확인하지 못한 값은 추측하지 않고 "공식 확인 필요"로 남겼습니다.
   - 시몬스 상담시간(자료마다 09~17 / 09~18로 엇갈림)
   - 로젠택배 토·일 전화 상담 여부
@@ -61,7 +62,8 @@ python3 -m http.server 8765     # 확인용
 - 제목·설명·본문·JSON-LD에 하이픈 번호(`1899-8182`)와 숫자만(`18998182`)을 함께 표기
 - 상세 페이지마다 `FAQPage` · `BreadcrumbList` · `ContactPoint` 구조화 데이터
 - 정식 주소는 `/number/{slug}/`, `/n/`은 `noindex` 리다이렉트
-- `sitemap.xml`(125개 URL) · `robots.txt` · `404.html`
+- `sitemap.xml`(145개 URL) · `robots.txt` · `404.html`
+- 상세 페이지 하단 `관련 번호` — `build.py`의 `RELATED_TOPICS` 묶음 기준으로 같은 분야 번호 4~6개를 내부 링크로 연결
 
 ## 배포
 
