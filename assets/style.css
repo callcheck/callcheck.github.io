@@ -822,3 +822,54 @@ img, svg { display: block; }
   .dir-block-head { grid-template-columns: 1fr; }
   .dir-block-head .text-link { grid-column: 1; grid-row: auto; margin-top: 6px; }
 }
+
+/* ---------------------------------------------------------------- safety strip (118/112) */
+.safety-strip { background: #f7faff; border-bottom: 1px solid var(--line); }
+.safety-strip-inner { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding: 8px 0; font-size: 13px; color: #3d4f62; }
+.safety-strip-label { font-weight: 700; color: var(--navy); letter-spacing: -0.01em; }
+.safety-strip a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--blue-dark); }
+.safety-strip a b {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 5px;
+  background: var(--navy); color: #fff; font-family: var(--num); font-size: 12.5px; font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.safety-strip a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------------------------------------------------------------- home category cards */
+.cat-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cat-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px solid var(--line);
+  border-radius: 10px; background: #fff; box-shadow: var(--shadow);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.cat-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.cat-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cat-card-top .ico { color: var(--blue); }
+.cat-card-count { font-family: var(--num); font-size: 12.5px; font-weight: 700; color: #7b8c9e; }
+.cat-card-name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+.cat-card-desc { flex: 1; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.cat-card-go { display: inline-flex; align-items: center; gap: 3px; margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--blue); }
+.cat-card-go svg { width: 14px; height: 14px; }
+.dir-block-count { font-family: var(--num); font-size: 13px; font-weight: 700; color: #7b8c9e; margin-left: 2px; }
+
+/* ---------------------------------------------------------------- mobile sticky call bar (detail only) */
+.mobile-call-bar { display: none; }
+@media (max-width: 760px) {
+  .safety-strip-inner { padding: 7px 0; gap: 4px 12px; font-size: 12.5px; }
+  .safety-strip-label { width: 100%; font-size: 11.5px; color: var(--muted); }
+  .cat-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cat-card { padding: 14px; }
+  body.page-number { padding-bottom: 68px; }
+  .mobile-call-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center;
+    justify-content: center; gap: 10px; padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
+    background: var(--navy); color: #fff; box-shadow: 0 -6px 20px rgba(14, 44, 74, 0.18);
+  }
+  .mobile-call-bar span { font-size: 13px; font-weight: 600; opacity: 0.92; }
+  .mobile-call-bar span .pd { opacity: 0.75; }
+  .mobile-call-bar strong { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.28); }
+  .mobile-call-bar:hover, .mobile-call-bar:active { color: #fff; background: var(--blue-dark); }
+}
+@media (max-width: 520px) {
+  .cat-card-grid { grid-template-columns: 1fr; }
+}

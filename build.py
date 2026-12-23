@@ -24,7 +24,10 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "numbers.json"
 SITE_NAME = "콜체크"
 SITE_NAME_EN = "CallCheck"
+# 번호별 확인일(verified_on)이 없는 기존 항목의 기준일 — 2026-12-13 초기 일괄 확인
 VERIFIED_ON = "2026-12-13"
+# 사이트 전체 최종 갱신일 — 가장 최근에 검증·수정한 날짜
+SITE_UPDATED_ON = "2026-12-23"
 
 # Google Analytics 4 — CallCheck KR property
 GA_MEASUREMENT_ID = "G-GZZR5VXR9E"
@@ -113,10 +116,18 @@ def alias_line(n: dict) -> str:
     return f"하이픈 없이 {n['digits']}" if "-" in n["number"] else f"국번 없이 {n['digits']}"
 
 
+# 운영시간 칸에 들어가는 '아직 확인하지 못한 값' 표기
+UNKNOWN_HOUR_MARKERS = ("확인", "미기재", "미표시")
+
+
+def hours_unknown(value: str) -> bool:
+    return any(k in value for k in UNKNOWN_HOUR_MARKERS)
+
+
 def hours_short(n: dict) -> str:
     wd = n["hours"]["weekday"]
-    if "확인" in wd:
-        return "운영시간 공식 확인 필요"
+    if hours_unknown(wd):
+        return "운영시간 공식 페이지 미기재"
     if wd == "24시간":
         return "24시간 상담"
     if wd.startswith("24시간"):
@@ -186,7 +197,7 @@ TIME_RANGE_RE = re.compile(r"^\d{2}:\d{2}~")
 
 
 def hours_known(value: str) -> bool:
-    return "확인" not in value
+    return not hours_unknown(value)
 
 
 def day_fragment(value: str) -> str:
@@ -252,7 +263,8 @@ def holiday_sentence(n: dict) -> str:
     if "공휴일" not in " ".join([h["weekday"], h["saturday"], h["sunday"], note]):
         return ("공휴일 상담 여부는 공식 안내에 따로 적혀 있지 않습니다. "
                 "공휴일에 전화하기 전에 공식 홈페이지의 운영시간 안내를 확인하세요.")
-    vague = ("확인하지 못했습니다", "표기가 없어", "단정하지")
+    vague = ("확인하지 못했습니다", "표기가 없어", "단정하지",
+             "표시되어 있지", "적혀 있지", "안내되어 있지")
     for sent in re.split(r"(?<=\.)\s+", note):
         sent = sent.strip()
         if "공휴일" not in sent or any(k in sent for k in vague):
@@ -442,7 +454,13 @@ def related_block(data: dict, n: dict, root: str) -> str:
     """상세 페이지 하단 '관련 번호' 섹션 — 같은 분야 번호로 이어지는 내부 링크 묶음."""
     picks, label = related_numbers(data, n)
     if not picks:
-        return ""
+        # 관련 번호 카드는 빌드 시 정적 HTML로 이미 채워 둔다. 만약 비어도
+        # 빈 섹션을 두지 않고 카테고리 페이지로 이어 준다.
+        return (f'<section class="content-block" id="related-numbers">\n'
+                f'        <h2>관련 번호</h2>\n'
+                f'        <p class="muted">같은 분야 번호는 <a href="{root}/category/{n["category"]}/index.html">'
+                f'{esc(n["category_name"])} 카테고리</a>에서 더 볼 수 있습니다.</p>\n'
+                '      </section>')
     cat_map = {c["slug"]: c for c in data["categories"]}
     cards = "".join(
         f'<a class="related-card" href="{root}/{path_for(x["slug"])}index.html">'
@@ -470,7 +488,9 @@ def timing_block(n: dict, cat: dict, root: str) -> str:
     """
     wd = n["hours"]["weekday"]
     rows = []
-    if "24시간" in wd:
+    if "24시간" in wd and "긴급출동" in wd:
+        rows.append(("운영 성격", "긴급출동 서비스는 연중무휴 24시간 연결되는 번호입니다. 일반 주문·계정 상담 운영시간은 공식 페이지에 따로 표시되어 있지 않으니, 긴급 상황이 아니면 낮 시간대에 전화하거나 앱·홈페이지의 공식 창구를 먼저 확인하세요."))
+    elif "24시간" in wd:
         rows.append(("운영 성격", "24시간 연결되는 번호라 통화 시간대에 따른 대기 차이가 크지 않습니다. 야간에는 자동 안내로 처리되는 업무가 많으니, 상담원이 필요한 일은 낮에 전화하는 편이 좋습니다."))
     else:
         rows.append(("한산한 때", "평일 오전 10시~11시, 오후 2시~4시가 대체로 한산합니다. " + BUSY_BY_CATEGORY.get(cat["slug"], "")))
@@ -581,6 +601,21 @@ def header(root: str) -> str:
 </header>"""
 
 
+def safety_strip() -> str:
+    """모든 페이지 상단에 붙는 118/112 신고 바로가기 띠.
+
+    스미싱·사칭 전화를 받았을 때 가장 먼저 찾아야 할 공식 신고 번호를
+    헤더 바로 아래 같은 자리에 둔다. 기존 정보 사이트 톤(네이비·파랑)을 유지한다.
+    """
+    return """<div class="safety-strip">
+  <div class="wrap safety-strip-inner">
+    <span class="safety-strip-label">사칭 전화·문자 피해 신고</span>
+    <a href="tel:118"><b>118</b> 불법스팸·스미싱 신고</a>
+    <a href="tel:112"><b>112</b> 사기·사칭 신고</a>
+  </div>
+</div>"""
+
+
 def footer(data: dict, root: str) -> str:
     return f"""<footer class="site-footer">
   <div class="wrap footer-grid">
@@ -607,7 +642,7 @@ def footer(data: dict, root: str) -> str:
   </div>
   <div class="wrap footer-bottom">
     <p>© 2026 콜체크. 각 브랜드·기관과 무관한 정보 안내 사이트입니다.</p>
-    <p>최종 확인일 {fmt_date(VERIFIED_ON)}</p>
+    <p>사이트 최종 갱신일 {fmt_date(SITE_UPDATED_ON)}</p>
   </div>
 </footer>"""
 
@@ -642,6 +677,7 @@ def page(title: str, description: str, root: str, body: str, data: dict,
 </head>
 <body class="{body_class}">
 {header(root)}
+{safety_strip()}
 {body}
 {footer(data, root)}
 <script src="{root}/assets/app.js" defer></script>
@@ -750,22 +786,19 @@ def build_index(data: dict) -> str:
         for no, t, d in guide
     )
 
+    # 홈은 검색용 번호 카드(전체 114곳)가 이미 있어서, 카테고리 블록에 같은 114곳을
+    # 미니 링크로 또 나열하지 않는다(외부 리뷰: 같은 114곳 2~3번 반복).
+    # 여기서는 8개 카테고리 입구만 카드로 보여 주고, 각 카테고리 페이지로 보낸다.
     cat_sections = ""
     for c in data["categories"]:
         items = [n for n in data["numbers"] if n["category"] == c["slug"]]
-        links = "".join(
-            f'<a class="mini-link" href="{root}/{path_for(n["slug"])}index.html">'
-            f'<span>{esc(n["name"])}</span><strong>{esc(n["number"])}</strong></a>'
-            for n in items
-        )
-        cat_sections += f"""<section class="cat-block" id="cat-{c['slug']}">
-  <div class="cat-block-head">
-    <h2>{icon(c['icon'], 'ico')}{esc(c['name'])}</h2>
-    <p>{esc(c['description'])}</p>
-    <a class="text-link" href="{root}/category/{c['slug']}/index.html">전체 {len(items)}곳 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></a>
-  </div>
-  <div class="mini-grid">{links}</div>
-</section>"""
+        cat_sections += f"""<a class="cat-card" id="cat-{c['slug']}" href="{root}/category/{c['slug']}/index.html">
+  <span class="cat-card-top">{icon(c['icon'], 'ico')}<span class="cat-card-count">{len(items)}곳</span></span>
+  <strong class="cat-card-name">{esc(c['name'])}</strong>
+  <span class="cat-card-desc">{esc(c['description'])}</span>
+  <span class="cat-card-go">번호 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></span>
+</a>"""
+    cat_sections = f'<div class="cat-card-grid">{cat_sections}</div>'
 
     body = f"""<main>
 <section class="hero">
@@ -786,7 +819,7 @@ def build_index(data: dict) -> str:
     <ul class="hero-facts">
       <li><strong>{len(data['numbers'])}</strong><span>공식 번호</span></li>
       <li><strong>{len(data['categories'])}</strong><span>생활 카테고리</span></li>
-      <li><strong>{short_date(VERIFIED_ON)}</strong><span>최종 확인</span></li>
+      <li><strong>{short_date(SITE_UPDATED_ON)}</strong><span>최종 갱신</span></li>
     </ul>
   </div>
 </section>
@@ -1158,9 +1191,9 @@ def build_number(data: dict, n: dict) -> str:
         <p class="aside-title">한눈에 보기</p>
         <dl class="fact-list">
           <div><dt>공식 대표번호</dt><dd><a href="tel:{esc(n['tel'])}">{esc(n['number'])}</a></dd></div>
-          <div><dt>평일</dt><dd{' class="unknown"' if '확인' in n['hours']['weekday'] else ''}>{esc(n['hours']['weekday'])}</dd></div>
-          <div><dt>토요일</dt><dd{' class="unknown"' if '확인' in n['hours']['saturday'] else ''}>{esc(n['hours']['saturday'])}</dd></div>
-          <div><dt>일요일</dt><dd{' class="unknown"' if '확인' in n['hours']['sunday'] else ''}>{esc(n['hours']['sunday'])}</dd></div>
+          <div><dt>평일</dt><dd{' class="unknown"' if hours_unknown(n['hours']['weekday']) else ''}>{esc(n['hours']['weekday'])}</dd></div>
+          <div><dt>토요일</dt><dd{' class="unknown"' if hours_unknown(n['hours']['saturday']) else ''}>{esc(n['hours']['saturday'])}</dd></div>
+          <div><dt>일요일</dt><dd{' class="unknown"' if hours_unknown(n['hours']['sunday']) else ''}>{esc(n['hours']['sunday'])}</dd></div>
           <div><dt>확인일</dt><dd>{fmt_date(verified)}</dd></div>
         </dl>
         <a class="btn btn-navy btn-block" href="tel:{esc(n['tel'])}">전화 걸기</a>
@@ -1177,7 +1210,10 @@ def build_number(data: dict, n: dict) -> str:
     </aside>
   </div>
 </section>
-</main>"""
+</main>
+<a class="mobile-call-bar" href="tel:{esc(n['tel'])}" aria-label="{esc(n['name'])} {esc(n['number'])}로 전화 걸기">
+  <span>{esc(n['name'])} {phone_html(n['number'])}</span><strong>전화 걸기</strong>
+</a>"""
 
     variants = f" ({n['digits']})" if '-' in n['number'] else ""
     title = f"{n['number']} {n['name']} 고객센터 전화번호 · 부재중 발신 사유·스팸 확인 | 콜체크"
@@ -1209,7 +1245,7 @@ def build_directory(data: dict) -> str:
         rows = "".join(dir_row(n, root) for n in items)
         blocks += f"""<section class="dir-block" id="dir-{c['slug']}">
   <div class="dir-block-head">
-    <h2>{icon(c['icon'], 'ico')}{esc(c['name'])}</h2>
+    <h2>{icon(c['icon'], 'ico')}{esc(c['name'])} <span class="dir-block-count">{len(items)}곳</span></h2>
     <p>{esc(c['description'])}</p>
     <a class="text-link" href="{root}/category/{c['slug']}/index.html">카테고리 페이지<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></a>
   </div>
@@ -1227,7 +1263,7 @@ def build_directory(data: dict) -> str:
     <ul class="dir-facts">
       <li><strong>{total}</strong><span>공식 번호</span></li>
       <li><strong>{len(data['categories'])}</strong><span>카테고리</span></li>
-      <li><strong>{short_date(VERIFIED_ON)}</strong><span>최종 확인</span></li>
+      <li><strong>{short_date(SITE_UPDATED_ON)}</strong><span>최종 갱신</span></li>
     </ul>
   </div>
 </section>
@@ -1255,7 +1291,7 @@ def build_directory(data: dict) -> str:
   <div class="wrap note-box">
     <div>
       <h2>번호와 운영시간은 바뀔 수 있습니다</h2>
-      <p>각 번호는 공식 홈페이지와 고객센터 안내 화면에서 확인해 정리했고, 확인일은 {fmt_date(VERIFIED_ON)}입니다. 목록에서 빠진 번호나 바뀐 시간은 <a href="{root}/contact.html">문의·정보 제보</a>로 알려주시면 대조해 반영하겠습니다.</p>
+      <p>각 번호는 공식 홈페이지와 고객센터 안내 화면에서 확인해 정리했고, 번호별 확인일은 상세 페이지에 표시합니다. 사이트 최종 갱신일은 {fmt_date(SITE_UPDATED_ON)}입니다. 목록에서 빠진 번호나 바뀐 시간은 <a href="{root}/contact.html">문의·정보 제보</a>로 알려주시면 대조해 반영하겠습니다.</p>
     </div>
     <a class="btn btn-ghost" href="{root}/guide/missed-call-checklist/index.html">다시 걸기 전 5단계</a>
   </div>
@@ -1316,7 +1352,7 @@ def build_about(data: dict) -> str:
     <p>2026년 12월 기준으로 가전·가구, 통신, 카드·은행, 보험·증권, 택배, 쇼핑·배달, 항공·자동차, 공공·생활 8개 분야의 번호를 정리했습니다. 단순히 번호만 나열하지 않고, 그 번호로 전화가 오는 상황과 대응 순서를 함께 적는 것을 원칙으로 합니다.</p>
     <h2>번호를 확인하는 기준</h2>
     <p>번호와 운영시간은 각 브랜드·기관의 공식 홈페이지, 고객센터 안내 화면, 공식 공지에서 1차로 확인합니다. 검색 결과의 블로그나 카페 글은 참고만 하고, 공식 출처와 다르면 공식 출처를 따릅니다. 공식 페이지에 적힌 번호가 여러 개라면 용도별로 나누어 표시하고, 어느 번호가 어떤 업무를 담당하는지 함께 적습니다.</p>
-    <p>확인되지 않은 운영시간이나 ARS 단축번호는 추측해 적지 않습니다. 공식 안내에 시간이 표시되어 있지 않으면 '공식 확인 필요'로 남기고, 단축번호가 확인되지 않으면 '음성 안내를 따르라'고 안내합니다. 각 상세 페이지 하단에는 공식 출처 링크와 최종 확인일을 적어 두었습니다.</p>
+    <p>확인되지 않은 운영시간이나 ARS 단축번호는 추측해 적지 않습니다. 공식 안내에 시간이 표시되어 있지 않으면 '공식 페이지 미기재'로 남기고, 단축번호가 확인되지 않으면 '음성 안내를 따르라'고 안내합니다. 각 상세 페이지 하단에는 공식 출처 링크와 확인일을 적어 두었습니다.</p>
     <h2>업데이트 정책</h2>
     <p>번호와 운영시간은 예고 없이 바뀔 수 있습니다. 콜체크는 전체 번호를 주기적으로 다시 확인하고, 확인일을 페이지마다 표시합니다. 이용자가 제보한 오류는 공식 출처와 대조한 뒤 다음 갱신에 반영합니다. 제보는 <a href="./contact.html">문의·정보 제보</a> 페이지의 이메일로 받습니다.</p>
     <p>브랜드 통합이나 서비스 종료처럼 큰 변화가 있으면 해당 페이지에 안내를 덧붙입니다. 예를 들어 아시아나항공 예약센터가 대한항공으로 통합되는 일정처럼, 확인일 이후에 효력이 바뀌는 정보는 본문에 날짜와 함께 적습니다.</p>
@@ -1404,7 +1440,7 @@ def build_contact(data: dict) -> str:
       <li>정정이 필요한 내용과 그 근거가 되는 공식 홈페이지 주소</li>
       <li>가능하면 공식 안내 화면의 캡처 이미지</li>
     </ul>
-    <p>공식 홈페이지에 적힌 번호와 운영시간을 기준으로 대조합니다. 블로그나 카페 글만으로는 반영이 어려울 수 있습니다. 확인되지 않은 정보는 '공식 확인 필요'로 남기고, 공식 출처가 확인되면 갱신합니다.</p>
+    <p>공식 홈페이지에 적힌 번호와 운영시간을 기준으로 대조합니다. 블로그나 카페 글만으로는 반영이 어려울 수 있습니다. 확인되지 않은 정보는 '공식 페이지 미기재'로 남기고, 공식 출처가 확인되면 갱신합니다.</p>
     <h2>답변 시간</h2>
     <p>영업일 기준 3일 안에 답변하는 것을 목표로 합니다. 제보가 많거나 공식 기관의 회신이 필요한 경우에는 더 걸릴 수 있습니다. 답변은 보내주신 이메일로 회신합니다.</p>
     <h2>개인정보를 보내지 마세요</h2>
@@ -1640,7 +1676,7 @@ def build_guide(data: dict, g: dict) -> str:
 <section class="section">
   <div class="wrap narrow prose">
     {sections}
-    <p class="hours-note">이 글은 {fmt_date(g['updated'])}에 공식 안내와 실사용 절차를 바탕으로 작성했습니다. 번호와 운영시간은 바뀔 수 있으므로, 실제로 전화하기 전에 <a href="../../index.html#numbers">번호 찾기</a>에서 해당 기관의 공식 출처를 확인하세요.</p>
+    <p class="hours-note">이 글은 {fmt_date(g['updated'])}에 공식 안내와 실사용 절차를 바탕으로 작성·갱신했습니다. 번호와 운영시간은 바뀔 수 있으므로, 실제로 전화하기 전에 <a href="../../index.html#numbers">번호 찾기</a>에서 해당 기관의 공식 출처를 확인하세요.</p>
   </div>
 </section>
 {related}
@@ -1690,7 +1726,7 @@ def build_sitemap(data: dict) -> str:
     items = ""
     for entry in urls:
         loc, priority = entry[0], entry[1]
-        lastmod = entry[2] if len(entry) > 2 else VERIFIED_ON
+        lastmod = entry[2] if len(entry) > 2 else SITE_UPDATED_ON
         items += (f"  <url><loc>{base}{loc}</loc><lastmod>{lastmod}</lastmod>"
                   f"<changefreq>monthly</changefreq><priority>{priority}</priority></url>\n")
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{items}</urlset>\n'
