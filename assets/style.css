@@ -505,6 +505,24 @@ img, svg { display: block; }
 }
 .related-card-desc { margin-top: 2px; font-size: 12.8px; line-height: 1.55; color: #56687b; }
 
+/* telecom shortcuts — 통신 3사·알뜰폰 고객센터 바로가기 */
+.shortcut-groups { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.shortcut-group { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; }
+.shortcut-group-title { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: #51657a; letter-spacing: -0.01em; }
+.shortcut-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.shortcut-link {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff;
+  font-size: 13.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.shortcut-link:hover { border-color: var(--blue); background: #f8fbff; color: var(--blue); }
+.shortcut-num {
+  font-family: var(--num); font-size: 12.5px; font-weight: 800; color: var(--navy);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.shortcut-link:hover .shortcut-num { color: var(--blue); }
+
 .caution-list { display: flex; flex-direction: column; gap: 8px; }
 .caution-list li {
   position: relative; padding: 13px 16px 13px 42px; border-radius: 7px;
@@ -695,6 +713,8 @@ img, svg { display: block; }
   .timing-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .link-grid { grid-template-columns: 1fr; }
   .related-grid { grid-template-columns: 1fr; }
+  .shortcut-group { padding: 12px 12px; }
+  .shortcut-link { padding: 7px 10px; font-size: 12.8px; }
   .detail-aside { flex-direction: column; }
   .footer-grid { flex-direction: column; gap: 26px; }
   .footer-links { gap: 40px; }

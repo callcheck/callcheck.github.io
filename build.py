@@ -27,7 +27,7 @@ SITE_NAME_EN = "CallCheck"
 # 번호별 확인일(verified_on)이 없는 기존 항목의 기준일 — 2026-12-13 초기 일괄 확인
 VERIFIED_ON = "2026-12-13"
 # 사이트 전체 최종 갱신일 — 가장 최근에 검증·수정한 날짜
-SITE_UPDATED_ON = "2026-12-23"
+SITE_UPDATED_ON = "2026-12-26"
 
 # Google Analytics 4 — CallCheck KR property
 GA_MEASUREMENT_ID = "G-GZZR5VXR9E"
@@ -329,11 +329,15 @@ GUIDES_FOR_CATEGORY = {
 # 앞에 나오는 묶음이 그 번호의 주 묶음이고, 뒤에 적어 겹쳐 넣은 번호는 다른 페이지의
 # 관련 번호로만 등장한다(예: 보일러 페이지의 위니아·위닉스).
 RELATED_TOPICS = [
-    {"id": "telecom", "label": "통신 3사·알뜰폰·인터넷TV", "slugs": [
+    {"id": "telecom", "label": "통신 3사·인터넷TV", "slugs": [
         "skt-1599-0011", "kt-100", "lguplus-101", "skbroadband-106",
+        "lghellovision-1855-1000", "skylife-1588-3002", "dlive-1644-1100",
+    ], "core": ["skt-1599-0011", "kt-100", "lguplus-101"]},
+    {"id": "mvno", "label": "알뜰폰(MVNO)", "slugs": [
         "ktmmobile-1899-5000", "uplusumobile-1644-5353", "sk7mobile-1599-0999",
-        "skylife-1588-3002", "lghellovision-1855-1000", "dlive-1644-1100",
-    ], "core": ["skt-1599-0011", "kt-100", "lguplus-101", "skbroadband-106"]},
+        "hellomobile-1855-1140", "kbliivm-1522-9999", "mobing-1899-3666",
+        "tossmobile-1660-1114", "smartel-1566-0212", "eyesmobile-1800-6100",
+    ]},
     {"id": "appliance-as", "label": "가전 AS·출장수리", "slugs": [
         "samsung-service-1588-3366", "lg-service-1544-7777", "winia-1588-9588",
         "dyson-1588-4253", "bosch-1899-4636", "winix-1544-5081",
@@ -474,6 +478,49 @@ def related_block(data: dict, n: dict, root: str) -> str:
         <h2>관련 번호</h2>
         <p class="muted">‘{esc(label)}’ 분야에서 함께 찾는 번호입니다. 검색한 번호로 해결이 안 되면 아래 번호도 확인해 보세요.</p>
         <div class="related-grid">{cards}</div>
+      </section>"""
+
+
+# 통신 3사·알뜰폰 상세 페이지 하단의 '통신 3사 · 알뜰폰 고객센터 바로가기' 묶음.
+# 상세 페이지끼리 서로 이동할 수 있도록 통신 카테고리 번호를 세 갈래로 나눠 전체를 연결한다.
+TELECOM_SHORTCUT_GROUPS = [
+    {"title": "통신 3사", "slugs": ["skt-1599-0011", "kt-100", "lguplus-101"]},
+    {"title": "알뜰폰(MVNO)", "slugs": [
+        "ktmmobile-1899-5000", "uplusumobile-1644-5353", "sk7mobile-1599-0999",
+        "hellomobile-1855-1140", "kbliivm-1522-9999", "mobing-1899-3666",
+        "tossmobile-1660-1114", "smartel-1566-0212", "eyesmobile-1800-6100",
+    ]},
+    {"title": "인터넷·TV", "slugs": [
+        "skbroadband-106", "lghellovision-1855-1000", "skylife-1588-3002", "dlive-1644-1100",
+    ]},
+]
+
+
+def telecom_shortcut_block(data: dict, root: str, current_slug: str | None = None) -> str:
+    """통신 카테고리 상세 페이지의 '통신 3사·알뜰폰 고객센터 바로가기' 섹션.
+
+    통신 3사, 알뜰폰(MVNO), 인터넷·TV 사업자의 상세 페이지를 한 번에 오갈 수 있도록
+    전화번호만 눌러 이동하는 내부 링크 칩으로 보여 준다. 현재 페이지는 뺀다.
+    """
+    by_slug = {x["slug"]: x for x in data["numbers"]}
+    groups_html = ""
+    for group in TELECOM_SHORTCUT_GROUPS:
+        links = "".join(
+            f'<a class="shortcut-link" href="{root}/{path_for(x["slug"])}index.html">'
+            f'<span class="shortcut-name">{esc(x["name"])}</span>'
+            f'<span class="shortcut-num">{esc(x["number"])}</span></a>'
+            for slug in group["slugs"]
+            if slug != current_slug and (x := by_slug.get(slug))
+        )
+        if not links:
+            continue
+        groups_html += (f'<div class="shortcut-group">'
+                        f'<h3 class="shortcut-group-title">{esc(group["title"])}</h3>'
+                        f'<div class="shortcut-links">{links}</div></div>')
+    return f"""<section class="content-block" id="telecom-shortcuts">
+        <h2>통신 3사 · 알뜰폰 고객센터 바로가기</h2>
+        <p class="muted">이동통신 3사와 알뜰폰(MVNO), 인터넷·TV 사업자의 공식 고객센터를 한데 모았습니다. 이름을 누르면 전화가 오는 이유와 상담 방법을 확인할 수 있습니다.</p>
+        <div class="shortcut-groups">{groups_html}</div>
       </section>"""
 
 
@@ -1056,6 +1103,8 @@ def build_number(data: dict, n: dict) -> str:
         for slug in GUIDES_FOR_CATEGORY.get(n["category"], []) if slug in guide_by_slug
     )
 
+    telecom_section = (f"\n      {telecom_shortcut_block(data, root, n['slug'])}\n"
+                       if n["category"] == "telecom" else "")
     keywords_meta = ", ".join([n["name"], n["number"], n["digits"], "고객센터", "전화번호", "운영시간", "부재중", "발신 사유", "스팸 확인"] + n.get("keywords", [])[:6])
 
     faq_ld = {
@@ -1179,7 +1228,7 @@ def build_number(data: dict, n: dict) -> str:
       </section>
 
       {related_block(data, n, root)}
-
+{telecom_section}
       <section class="content-block" id="source">
         <h2>출처와 확인일</h2>
         <p class="muted">{esc(n['name'])} 공식 안내를 {fmt_date(verified)}에 확인해 정리했습니다. 번호와 운영시간은 사정에 따라 바뀔 수 있으니 중요한 업무 전에는 공식 페이지에서 다시 확인하세요.</p>
