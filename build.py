@@ -374,12 +374,15 @@ RELATED_TOPICS = [
         "simmons-1899-8182", "hanssem-1688-4945", "coway-1588-5200",
         "skmagic-1600-1661", "chungho-1588-2290", "winix-1544-5081",
     ]},
+    {"id": "finance-local", "label": "지방은행", "slugs": [
+        "imbank-1588-5050", "busanbank-1588-6200", "knbank-1600-8585",
+        "kjbank-1588-3388", "jbbank-1588-4477", "jejubank-1588-0079",
+    ]},
     {"id": "finance-bank", "label": "은행·인터넷뱅킹", "slugs": [
         "kbbank-1588-9999", "shinhanbank-1599-8000", "kakaobank-1599-3333",
         "wooribank-1588-5000", "hanabank-1588-1111", "nhbank-1661-3000",
         "ibkbank-1566-2566", "tossbank-1661-7654", "kbank-1522-1000",
-        "scfirstbank-1588-1599", "imbank-1588-5050", "busanbank-1588-6200",
-        "toss-1599-4905",
+        "scfirstbank-1588-1599", "toss-1599-4905",
     ]},
     {"id": "finance-card", "label": "카드·결제·분실신고", "slugs": [
         "samsungcard-1588-8700", "hyundaicard-1577-6000", "shinhancard-1544-7000",
@@ -422,6 +425,18 @@ RELATED_TOPICS = [
     ]},
     {"id": "public-life", "label": "소비자·법률 상담", "slugs": [
         "consumer1372-1372", "klac-132",
+    ]},
+    {"id": "public-120", "label": "지역 민원 콜센터(120)", "slugs": [
+        "seoul120-02-120", "incheon120-032-120", "gyeonggi120-031-120",
+        "busan120-051-120", "daegu120-053-120", "daejeon120-042-120",
+        "gwangju120-062-120", "ulsan120-052-120", "jeju120-064-120",
+    ]},
+    {"id": "public-gas", "label": "도시가스 고객센터", "slugs": [
+        "samchullygas-1544-3002", "yescogas-1544-3131", "seoulgas-1588-5788",
+        "koone-1599-3366", "busangas-1544-0009", "kdgas-1577-8181",
+    ]},
+    {"id": "public-consular", "label": "해외 안전·영사", "slugs": [
+        "consular-02-3210-0404",
     ]},
     {"id": "insurance-damage", "label": "자동차·손해보험", "slugs": [
         "samsungfire-1588-5114", "hyundaihi-1588-5656", "dbins-1588-0100",
@@ -560,8 +575,11 @@ CATEGORY_SHORTCUTS = {
                 "kbbank-1588-9999", "shinhanbank-1599-8000", "kakaobank-1599-3333",
                 "wooribank-1588-5000", "hanabank-1588-1111", "nhbank-1661-3000",
                 "ibkbank-1566-2566", "tossbank-1661-7654", "kbank-1522-1000",
-                "scfirstbank-1588-1599", "imbank-1588-5050", "busanbank-1588-6200",
-                "toss-1599-4905",
+                "scfirstbank-1588-1599", "toss-1599-4905",
+            ]},
+            {"title": "지방은행", "slugs": [
+                "imbank-1588-5050", "busanbank-1588-6200", "knbank-1600-8585",
+                "kjbank-1588-3388", "jbbank-1588-4477", "jejubank-1588-0079",
             ]},
             {"title": "카드사", "slugs": [
                 "samsungcard-1588-8700", "hyundaicard-1577-6000", "shinhancard-1544-7000",
@@ -650,8 +668,8 @@ CATEGORY_SHORTCUTS = {
     },
     "public": {
         "id": "public-shortcuts",
-        "heading": "복지 · 민원 · 소비자·법률 상담 바로가기",
-        "intro": "복지·건강·노동 상담, 민원·세금·공공 안내, 소비자·법률 상담 번호를 한데 모았습니다.",
+        "heading": "복지 · 민원 · 지역 콜센터 · 도시가스 바로가기",
+        "intro": "복지·건강·노동 상담, 민원·세금·공공 안내, 지역 민원 콜센터(120), 도시가스 고객센터, 영사안전콜센터, 소비자·법률 상담 번호를 한데 모았습니다.",
         "groups": [
             {"title": "복지·건강·노동 상담", "slugs": [
                 "nhis-1577-1000", "nps-1355", "moel-1350",
@@ -661,6 +679,16 @@ CATEGORY_SHORTCUTS = {
                 "nts-126", "police-182", "gov24-1588-2188", "call110-110",
                 "kepco-123", "koroad-1577-1120", "nec-1390",
             ]},
+            {"title": "지역 민원 콜센터(120)", "slugs": [
+                "seoul120-02-120", "incheon120-032-120", "gyeonggi120-031-120",
+                "busan120-051-120", "daegu120-053-120", "daejeon120-042-120",
+                "gwangju120-062-120", "ulsan120-052-120", "jeju120-064-120",
+            ]},
+            {"title": "도시가스 고객센터", "slugs": [
+                "samchullygas-1544-3002", "yescogas-1544-3131", "seoulgas-1588-5788",
+                "koone-1599-3366", "busangas-1544-0009", "kdgas-1577-8181",
+            ]},
+            {"title": "해외 안전·영사", "slugs": ["consular-02-3210-0404"]},
             {"title": "소비자·법률 상담", "slugs": ["consumer1372-1372", "klac-132"]},
         ],
     },
@@ -2212,7 +2240,8 @@ def build_robots(data: dict) -> str:
     return ("User-agent: *\nAllow: /\n\n"
             "User-agent: Daumoa\nAllow: /\n\n"
             "User-agent: Yeti\nAllow: /\n\n"
-            f"Sitemap: {base}/sitemap.xml\n")
+            f"Sitemap: {base}/sitemap.xml\n"
+            "#DaumWebMasterTool:41701a0e5026f8240a3eeee1058d22a55c494856f2c9c47869fd54045c38d65b:dh67FadfobRs5bb1vxGG+A==\n")
 
 
 def build_rss(data: dict) -> str:

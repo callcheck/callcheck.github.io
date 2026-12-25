@@ -8,3 +8,4 @@ User-agent: Yeti
 Allow: /
 
 Sitemap: https://callcheck.github.io/sitemap.xml
+#DaumWebMasterTool:41701a0e5026f8240a3eeee1058d22a55c494856f2c9c47869fd54045c38d65b:dh67FadfobRs5bb1vxGG+A==
