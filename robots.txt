@@ -1,4 +1,10 @@
 User-agent: *
 Allow: /
 
+User-agent: Daumoa
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
 Sitemap: https://callcheck.github.io/sitemap.xml

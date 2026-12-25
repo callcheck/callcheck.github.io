@@ -8,14 +8,15 @@
 ```
 index.html                 메인(검색·카테고리·확인 순서)
 category/{slug}/index.html  카테고리별 목록 8개
-number/{slug}/index.html    번호 상세 120개 (정식 URL)
+number/{slug}/index.html    번호 상세 130개 (정식 URL)
+prefix/{code}/index.html    번호대별 허브 8개 (1588·1577·1544·1599·1644·1899·080·070)
 n/{slug}/index.html         구 경로 호환 리다이렉트(noindex)
 about.html / contact.html / terms.html / privacy.html / 404.html
-guide/index.html            정보 가이드 5편 목록
+guide/index.html            정보 가이드 목록
 guide/{slug}/index.html     번호·ARS·사칭 구별 가이드
-sitemap.xml / robots.txt / .nojekyll
+sitemap.xml / rss.xml / robots.txt / .nojekyll
 data/numbers.json           모든 번호 콘텐츠의 단일 원본
-guides.py                   정보 가이드 원고
+guides.py / guides_extra.py / guides_hub.py   정보 가이드·총정리 리포트 원고
 build.py                    정적 HTML 생성기
 assets/style.css            디자인 시스템(Pretendard CDN + Plus Jakarta Sans)
 assets/app.js               검색·필터·번호 복사
@@ -38,7 +39,7 @@ python3 -m http.server 8765     # 확인용
 필수 필드:
 
 - `slug` — URL에 쓰는 영문 소문자·숫자·하이픈 (예: `simmons-1899-8182`)
-- `category` — `appliance` · `telecom` · `finance` · `delivery` · `shopping` · `public`
+- `category` — `appliance` · `telecom` · `finance` · `delivery` · `shopping` · `public` · `insurance` · `travel`
 - `name`, `number`(표기용), `tel`(tel: 링크용 숫자만), `digits`는 빌드 시 자동 계산
 - `badge`, `tagline`, `summary`
 - `hours` — `weekday` / `saturday` / `sunday` / `note`
@@ -51,7 +52,7 @@ python3 -m http.server 8765     # 확인용
 ## 정보 확인 기준
 
 - 모든 번호·운영시간은 각 브랜드·기관의 공식 홈페이지, 고객센터 안내 화면, 공식 공지에서 확인했습니다.
-- 최종 확인일: 2026-12-13 초기 일괄 확인(`build.py`의 `VERIFIED_ON`), 2026-12-21 추가 8곳·2026-12-23 운영시간 검증 7곳·2026-12-26 알뜰폰 6곳은 항목별 `verified_on`으로 따로 표기합니다. 사이트 전체 최종 갱신일은 `SITE_UPDATED_ON`(2026-12-26)입니다.
+- 최종 확인일: 2026-12-13 초기 일괄 확인(`build.py`의 `VERIFIED_ON`), 2026-12-21 추가 8곳·2026-12-23 운영시간 검증 7곳·2026-12-26 알뜰폰 6곳과 금융·택배·쇼핑·가전·공공 10곳은 항목별 `verified_on`으로 따로 표기합니다. 사이트 전체 최종 갱신일은 `SITE_UPDATED_ON`(2026-12-26)입니다.
 - 확인하지 못한 값은 추측하지 않고 "공식 페이지 미기재"로 남겼습니다.
   - 대신택배·중앙선거관리위원회 1390: 공식 홈페이지에 전화 상담 운영시간 표기가 없음(대신택배는 취급점 운영시간만 공식 FAQ에 있음)
   - LG헬로비전·딜라이브: 평일 시간만 공식 표기, 주말·공휴일 표기 없음
@@ -64,9 +65,13 @@ python3 -m http.server 8765     # 확인용
 - 제목·설명·본문·JSON-LD에 하이픈 번호(`1899-8182`)와 숫자만(`18998182`)을 함께 표기
 - 상세 페이지마다 `FAQPage` · `BreadcrumbList` · `ContactPoint` 구조화 데이터
 - 정식 주소는 `/number/{slug}/`, `/n/`은 `noindex` 리다이렉트
-- `sitemap.xml`(151개 URL) · `robots.txt` · `404.html`
+- `sitemap.xml`(169개 URL) · `rss.xml`(최신 갱신 번호·가이드 40건) · `robots.txt`(Daumoa·Yeti·전체 크롤러 허용 + Sitemap) · `404.html`
 - 상세 페이지 하단 `관련 번호` — `build.py`의 `RELATED_TOPICS` 묶음 기준으로 같은 분야 번호 4~6개를 내부 링크로 연결(통신 3사·인터넷TV / 알뜰폰(MVNO) 토픽 분리)
 - 통신 카테고리 상세 페이지 하단 `통신 3사 · 알뜰폰 고객센터 바로가기` — `TELECOM_SHORTCUT_GROUPS` 기준으로 통신 3사·알뜰폰·인터넷TV 상세 페이지 15개를 전부 연결
+- 나머지 7개 카테고리 상세 페이지 하단에도 같은 `.shortcut-*` 패턴의 `고객센터 바로가기` 묶음(`CATEGORY_SHORTCUTS`)을 적용해 카테고리 안의 모든 상세 페이지를 서로 연결
+- 번호대별 허브 `/prefix/{code}/` 8개(1588·1577·1544·1599·1644·1899·080·070) — 상세 페이지 '한눈에 보기'의 `번호대` 링크, 홈 `번호대별 찾기` 섹션, `guide/number-prefixes`에서 연결
+- 다음(Daum) 검색 의도에 맞춘 `<title>`(`{번호} {이름} 고객센터 전화번호·상담원 연결·운영시간`, 60자 이내)과 `<meta description>`(140~160자, `무슨 전화`·`운영시간`·`상담원 연결`·`무료번호 여부`·하이픈 없는 번호 포함), FAQ 첫 질문 `무슨 전화인가요?`
+- 상세 페이지 3초 결론 아래 `최신 사칭·스미싱 주의` 콜아웃(`SCAM_ALERTS`, 2026년 12월 카테고리별 동향 + 118·112·1332 링크 + 070·1588 리포트 `#dec-2026-scams`)
 
 ## 배포
 

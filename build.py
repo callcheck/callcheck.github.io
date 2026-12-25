@@ -295,6 +295,22 @@ def faq_with_weekend(n: dict) -> list[dict]:
     return faq
 
 
+def faq_with_what_call(n: dict, faq: list[dict]) -> list[dict]:
+    """'무슨 전화인가요?' 질문을 FAQ 맨 앞에 보강한다.
+
+    다음(Daum) 검색에서 '1588-1599 무슨 전화'처럼 번호와 발신 사유를 함께 묻는
+    검색이 많다. 이미 같은 질문이 있으면 그대로 두고, 없을 때만 해당 번호의
+    실제 연락 사유 3개와 callback 안내로 답변을 만든다.
+    """
+    if any("무슨 전화" in f["q"] for f in faq):
+        return faq
+    titles = ", ".join(r["title"] for r in n["reasons"][:3])
+    q = f"{n['number']} {n['name']}, 무슨 전화인가요?"
+    a = (f"{n['name']} 공식 번호로, {titles} 등을 상담합니다. "
+         f"{n['callback']['detail']}")
+    return [{"q": q, "a": a}] + list(faq)
+
+
 def phone_html(number: str) -> str:
     """큰 전화번호에서 하이픈만 Pretendard로 그려 숫자 폰트의 넓은 하이픈을 피한다."""
     parts = number.split("-")
@@ -350,9 +366,9 @@ RELATED_TOPICS = [
         "kdnavien-1588-1144", "kiturami-1588-9000", "rinnai-1544-3651",
         "winia-1588-9588", "winix-1544-5081",
     ]},
-    {"id": "appliance-it", "label": "노트북·컴퓨터·모바일", "slugs": [
+    {"id": "appliance-it", "label": "노트북·컴퓨터·프린터", "slugs": [
         "apple-080-330-8877", "hp-1588-3003", "lenovo-1670-0088",
-        "asus-1566-6868", "samsung-service-1588-3366",
+        "asus-1566-6868", "canon-1533-3355", "samsung-service-1588-3366",
     ]},
     {"id": "appliance-home", "label": "가구·침대·홈리빙", "slugs": [
         "simmons-1899-8182", "hanssem-1688-4945", "coway-1588-5200",
@@ -362,6 +378,7 @@ RELATED_TOPICS = [
         "kbbank-1588-9999", "shinhanbank-1599-8000", "kakaobank-1599-3333",
         "wooribank-1588-5000", "hanabank-1588-1111", "nhbank-1661-3000",
         "ibkbank-1566-2566", "tossbank-1661-7654", "kbank-1522-1000",
+        "scfirstbank-1588-1599", "imbank-1588-5050", "busanbank-1588-6200",
         "toss-1599-4905",
     ]},
     {"id": "finance-card", "label": "카드·결제·분실신고", "slugs": [
@@ -369,10 +386,13 @@ RELATED_TOPICS = [
         "kbcard-1588-1688", "lottecard-1588-8100", "hanacard-1800-1111",
         "wooricard-1588-9955", "nhcard-1644-4000", "bccard-1588-4000",
     ]},
+    {"id": "finance-report", "label": "금융 민원·신고", "slugs": [
+        "fss-1332",
+    ]},
     {"id": "delivery-domestic", "label": "국내 택배", "slugs": [
         "cjlogistics-1588-1255", "epost-1588-1300", "hanjin-1588-0011",
         "ilogen-1588-9988", "lotteglogis-1588-2121", "kdexp-1899-5368",
-        "daesintb-043-222-4582",
+        "daesintb-043-222-4582", "ilyanglogis-1588-0002",
     ]},
     {"id": "delivery-intl", "label": "국제특송·통관", "slugs": [
         "dhl-1588-0001", "fedex-02-3496-7777", "ups-1588-6886",
@@ -384,9 +404,9 @@ RELATED_TOPICS = [
         "daisomall-1599-2211", "gsshop-080-414-4545", "cjonstyle-1644-2525",
         "hyundaihmall-1600-0000", "lotteimall-1899-4000",
     ]},
-    {"id": "shopping-ott", "label": "OTT·구독", "slugs": [
+    {"id": "shopping-ott", "label": "OTT·포털·구독", "slugs": [
         "netflix-003083210161", "tving-1670-1525", "wavve-1599-3709",
-        "naver-1588-3820", "coupang-1577-7011", "apple-080-330-8877",
+        "naver-1588-3820", "kakao-1577-3754", "coupang-1577-7011", "apple-080-330-8877",
     ]},
     {"id": "shopping-food", "label": "배달·숙박·레저", "slugs": [
         "baemin-1600-0987", "kurly-1644-1107", "nol-1644-1346",
@@ -400,14 +420,17 @@ RELATED_TOPICS = [
         "nts-126", "police-182", "gov24-1588-2188", "call110-110",
         "kepco-123", "koroad-1577-1120", "nec-1390",
     ]},
+    {"id": "public-life", "label": "소비자·법률 상담", "slugs": [
+        "consumer1372-1372", "klac-132",
+    ]},
     {"id": "insurance-damage", "label": "자동차·손해보험", "slugs": [
         "samsungfire-1588-5114", "hyundaihi-1588-5656", "dbins-1588-0100",
         "kbinsure-1544-0114", "meritzfire-1566-7711",
     ]},
     {"id": "insurance-life", "label": "생명보험·증권", "slugs": [
         "samsunglife-1588-3114", "hanwhalife-1588-6363", "kyobolife-1588-1001",
-        "kiwoom-1544-9000", "miraeasset-1588-6800", "koreainvest-1544-5000",
-        "nhsec-1544-0000",
+        "nhlife-1544-4000", "kiwoom-1544-9000", "miraeasset-1588-6800",
+        "koreainvest-1544-5000", "nhsec-1544-0000",
     ]},
     {"id": "travel-air", "label": "항공사 예약·환불", "slugs": [
         "koreanair-1588-2001", "asiana-1588-8000", "jejuair-1599-1500",
@@ -522,6 +545,363 @@ def telecom_shortcut_block(data: dict, root: str, current_slug: str | None = Non
         <p class="muted">이동통신 3사와 알뜰폰(MVNO), 인터넷·TV 사업자의 공식 고객센터를 한데 모았습니다. 이름을 누르면 전화가 오는 이유와 상담 방법을 확인할 수 있습니다.</p>
         <div class="shortcut-groups">{groups_html}</div>
       </section>"""
+
+
+# ---------------------------------------------------------------- 카테고리별 바로가기 묶음
+# 통신(위 TELECOM_SHORTCUT_GROUPS)과 같은 패턴을 나머지 카테고리 상세 페이지에도 적용한다.
+# 카테고리에 속한 공식 번호 전체를 주제별로 나눠, 상세 페이지에서 서로 오갈 수 있게 한다.
+CATEGORY_SHORTCUTS = {
+    "finance": {
+        "id": "finance-shortcuts",
+        "heading": "은행 · 카드 · 금융 민원 바로가기",
+        "intro": "은행과 카드사, 금융감독원 콜센터의 공식 번호를 한데 모았습니다. 이름을 누르면 전화가 오는 이유와 상담 방법을 확인할 수 있습니다.",
+        "groups": [
+            {"title": "은행", "slugs": [
+                "kbbank-1588-9999", "shinhanbank-1599-8000", "kakaobank-1599-3333",
+                "wooribank-1588-5000", "hanabank-1588-1111", "nhbank-1661-3000",
+                "ibkbank-1566-2566", "tossbank-1661-7654", "kbank-1522-1000",
+                "scfirstbank-1588-1599", "imbank-1588-5050", "busanbank-1588-6200",
+                "toss-1599-4905",
+            ]},
+            {"title": "카드사", "slugs": [
+                "samsungcard-1588-8700", "hyundaicard-1577-6000", "shinhancard-1544-7000",
+                "kbcard-1588-1688", "lottecard-1588-8100", "hanacard-1800-1111",
+                "wooricard-1588-9955", "nhcard-1644-4000", "bccard-1588-4000",
+            ]},
+            {"title": "금융 민원·신고", "slugs": ["fss-1332"]},
+        ],
+    },
+    "insurance": {
+        "id": "insurance-shortcuts",
+        "heading": "손해보험 · 생명보험 · 증권사 바로가기",
+        "intro": "자동차·손해보험사와 생명보험사, 증권사 고객센터를 한데 모았습니다. 보험금 청구나 계좌 문의 전에 공식 번호를 확인하세요.",
+        "groups": [
+            {"title": "자동차·손해보험", "slugs": [
+                "samsungfire-1588-5114", "hyundaihi-1588-5656", "dbins-1588-0100",
+                "kbinsure-1544-0114", "meritzfire-1566-7711",
+            ]},
+            {"title": "생명보험", "slugs": [
+                "samsunglife-1588-3114", "hanwhalife-1588-6363", "kyobolife-1588-1001",
+                "nhlife-1544-4000",
+            ]},
+            {"title": "증권사", "slugs": [
+                "kiwoom-1544-9000", "miraeasset-1588-6800", "koreainvest-1544-5000",
+                "nhsec-1544-0000",
+            ]},
+        ],
+    },
+    "delivery": {
+        "id": "delivery-shortcuts",
+        "heading": "국내 택배 · 국제특송 고객센터 바로가기",
+        "intro": "국내 택배사와 국제특송(DHL·페덱스·UPS) 고객센터를 한데 모았습니다. 배송 조회가 막히면 각 택배사 상세 페이지에서 접수 방법을 확인하세요.",
+        "groups": [
+            {"title": "국내 택배", "slugs": [
+                "cjlogistics-1588-1255", "epost-1588-1300", "hanjin-1588-0011",
+                "ilogen-1588-9988", "lotteglogis-1588-2121", "kdexp-1899-5368",
+                "daesintb-043-222-4582", "ilyanglogis-1588-0002",
+            ]},
+            {"title": "국제특송", "slugs": ["dhl-1588-0001", "fedex-02-3496-7777", "ups-1588-6886"]},
+        ],
+    },
+    "shopping": {
+        "id": "shopping-shortcuts",
+        "heading": "쇼핑몰 · 배달 · OTT 고객센터 바로가기",
+        "intro": "온라인 쇼핑·홈쇼핑, 배달·숙박·레저, OTT·포털 고객센터를 한데 모았습니다. 주문·환불·구독 문의 전에 공식 번호와 운영시간을 확인하세요.",
+        "groups": [
+            {"title": "온라인 쇼핑·홈쇼핑", "slugs": [
+                "coupang-1577-7011", "ssg-1577-3419", "gmarket-1566-5701",
+                "11st-1599-0110", "oliveyoung-1577-4887", "musinsa-1544-7199",
+                "daisomall-1599-2211", "gsshop-080-414-4545", "cjonstyle-1644-2525",
+                "hyundaihmall-1600-0000", "lotteimall-1899-4000",
+            ]},
+            {"title": "배달·숙박·레저", "slugs": [
+                "baemin-1600-0987", "kurly-1644-1107", "nol-1644-1346",
+                "yeogi-1670-6250", "socar-1661-3315",
+            ]},
+            {"title": "OTT·포털·구독", "slugs": [
+                "netflix-003083210161", "tving-1670-1525", "wavve-1599-3709",
+                "naver-1588-3820", "kakao-1577-3754",
+            ]},
+        ],
+    },
+    "appliance": {
+        "id": "appliance-shortcuts",
+        "heading": "가전 A/S · 렌탈 · IT 고객센터 바로가기",
+        "intro": "가전 출장수리, 주방가전·정수기, 보일러·냉난방, IT·프린터, 가구·침대 서비스센터를 한데 모았습니다.",
+        "groups": [
+            {"title": "가전 A/S·출장수리", "slugs": [
+                "samsung-service-1588-3366", "lg-service-1544-7777", "winia-1588-9588",
+                "dyson-1588-4253", "bosch-1899-4636",
+            ]},
+            {"title": "주방가전·정수기", "slugs": [
+                "cuckoo-1588-8899", "cuchen-1577-2797", "coway-1588-5200",
+                "skmagic-1600-1661", "chungho-1588-2290",
+            ]},
+            {"title": "보일러·냉난방", "slugs": [
+                "kdnavien-1588-1144", "kiturami-1588-9000", "rinnai-1544-3651",
+                "winix-1544-5081",
+            ]},
+            {"title": "노트북·컴퓨터·프린터", "slugs": [
+                "apple-080-330-8877", "hp-1588-3003", "lenovo-1670-0088",
+                "asus-1566-6868", "canon-1533-3355",
+            ]},
+            {"title": "가구·침대", "slugs": ["simmons-1899-8182", "hanssem-1688-4945"]},
+        ],
+    },
+    "public": {
+        "id": "public-shortcuts",
+        "heading": "복지 · 민원 · 소비자·법률 상담 바로가기",
+        "intro": "복지·건강·노동 상담, 민원·세금·공공 안내, 소비자·법률 상담 번호를 한데 모았습니다.",
+        "groups": [
+            {"title": "복지·건강·노동 상담", "slugs": [
+                "nhis-1577-1000", "nps-1355", "moel-1350",
+                "comwel-1588-0075", "bogo129-129", "kdca-1339",
+            ]},
+            {"title": "민원·세금·공공 안내", "slugs": [
+                "nts-126", "police-182", "gov24-1588-2188", "call110-110",
+                "kepco-123", "koroad-1577-1120", "nec-1390",
+            ]},
+            {"title": "소비자·법률 상담", "slugs": ["consumer1372-1372", "klac-132"]},
+        ],
+    },
+    "travel": {
+        "id": "travel-shortcuts",
+        "heading": "항공사 · 자동차 고객센터 바로가기",
+        "intro": "항공사 예약·환불 창구와 자동차 브랜드 고객센터·긴급출동 번호를 한데 모았습니다.",
+        "groups": [
+            {"title": "항공사", "slugs": [
+                "koreanair-1588-2001", "asiana-1588-8000", "jejuair-1599-1500",
+                "jinair-1600-6200", "tway-1688-8686",
+            ]},
+            {"title": "자동차", "slugs": [
+                "hyundai-080-600-6000", "kia-080-200-2000", "tesla-080-617-1399",
+                "bmw-080-700-8000", "benz-080-001-1886",
+            ]},
+        ],
+    },
+}
+
+
+def category_shortcut_block(data: dict, root: str, n: dict) -> str:
+    """카테고리 상세 페이지의 '고객센터 바로가기' 내부 링크 묶음(통신 제외)."""
+    spec = CATEGORY_SHORTCUTS.get(n["category"])
+    if not spec:
+        return ""
+    by_slug = {x["slug"]: x for x in data["numbers"]}
+    groups_html = ""
+    for group in spec["groups"]:
+        links = "".join(
+            f'<a class="shortcut-link" href="{root}/{path_for(x["slug"])}index.html">'
+            f'<span class="shortcut-name">{esc(x["name"])}</span>'
+            f'<span class="shortcut-num">{esc(x["number"])}</span></a>'
+            for slug in group["slugs"]
+            if slug != n["slug"] and (x := by_slug.get(slug))
+        )
+        if not links:
+            continue
+        groups_html += (f'<div class="shortcut-group">'
+                        f'<h3 class="shortcut-group-title">{esc(group["title"])}</h3>'
+                        f'<div class="shortcut-links">{links}</div></div>')
+    if not groups_html:
+        return ""
+    return f"""<section class="content-block" id="{spec['id']}">
+        <h2>{esc(spec['heading'])}</h2>
+        <p class="muted">{esc(spec['intro'])}</p>
+        <div class="shortcut-groups">{groups_html}</div>
+      </section>"""
+
+
+# ---------------------------------------------------------------- 번호대별 허브
+# 다음 검색에서 '1588 고객센터' '1577 번호'처럼 앞자리로 찾는 유입을 받도록
+# 번호대별 전체 목록 페이지를 만든다.
+PREFIX_HUBS = [
+    {"code": "1588", "title": "1588 고객센터 전화번호 전체 목록",
+     "blurb": "은행·카드·가전·택배·보험 업체가 많이 쓰는 1588 대표번호를 한 화면에 모았습니다."},
+    {"code": "1577", "title": "1577 고객센터 전화번호 전체 목록",
+     "blurb": "카드·쇼핑몰·공공기관 상담에 자주 쓰이는 1577 대표번호를 모았습니다."},
+    {"code": "1544", "title": "1544 고객센터 전화번호 전체 목록",
+     "blurb": "가전 서비스센터와 구독형 상품 상담에 자주 보이는 1544 대표번호를 모았습니다."},
+    {"code": "1599", "title": "1599 고객센터 전화번호 전체 목록",
+     "blurb": "통신사·은행·쇼핑몰이 많이 쓰는 1599 대표번호를 모았습니다."},
+    {"code": "1644", "title": "1644 고객센터 전화번호 전체 목록",
+     "blurb": "금융·쇼핑·케이블방송 상담에 쓰이는 1644 대표번호를 모았습니다."},
+    {"code": "1899", "title": "1899 고객센터 전화번호 전체 목록",
+     "blurb": "가전·택배·홈쇼핑에서 자주 보이는 1899 대표번호를 모았습니다."},
+    {"code": "080", "title": "080 수신자 부담 고객센터 전화번호 전체 목록",
+     "blurb": "전화를 받는 쪽이 통화료를 내는 080 번호는 발신자 무료로 상담할 수 있습니다."},
+    {"code": "070", "title": "070 번호 안내 — 인터넷전화·추가 번호 모음",
+     "blurb": "070은 인터넷전화 번호입니다. 콜체크 대표번호로 등록된 곳은 없고, 공식 안내에 함께 적힌 추가 번호만 확인됩니다."},
+]
+
+
+def prefix_hub_for(digits: str):
+    """번호의 앞자리에 해당하는 번호대 허브(1588·1577·1544·1599·1644·1899·080)를 돌려준다."""
+    for p in PREFIX_HUBS:
+        if p["code"] != "070" and digits.startswith(p["code"]):
+            return p
+    return None
+
+
+def prefix_count_text(data: dict, code: str) -> str:
+    """번호대 허브 칩에 붙는 개수 문구. 070은 대표번호가 없어 추가 번호 건수를 센다."""
+    if code == "070":
+        n = sum(1 for _, _, nat in other_number_rows(data) if nat.startswith("070"))
+        return f"추가 {n}건"
+    n = sum(1 for x in data["numbers"] if digits_of(x["number"]).startswith(code))
+    return f"{n}곳"
+
+
+def build_prefix(data: dict, spec: dict) -> str:
+    base = data["site"]["base_url"]
+    root = "../.."
+    code = spec["code"]
+    cat_map = {c["slug"]: c for c in data["categories"]}
+    matched = [n for n in data["numbers"] if digits_of(n["number"]).startswith(code)]
+    alt_matches = []
+    if code == "070":
+        alt_matches = [(n, a, nat) for n, a, nat in other_number_rows(data) if nat.startswith("070")]
+
+    cards = "".join(number_card(n, root, cat_map[n["category"]]) for n in matched)
+    grid = (f'<div class="num-grid">{cards}</div>' if cards else
+            f'<p class="muted">{code}으로 시작하는 대표번호는 콜체크에 아직 등록되어 있지 않습니다. 아래 추가 번호를 확인하세요.</p>')
+    alt_html = ""
+    if alt_matches:
+        alt_html = (
+            '<div class="content-block" id="prefix-alt">'
+            f'<h2>{esc(code)} 추가 번호 ({len(alt_matches)}건)</h2>'
+            '<p class="muted">콜체크에 대표번호로 등록된 070 번호는 없고, 각 기관 공식 안내에 함께 적힌 추가 번호만 있습니다.</p>'
+            '<div class="mini-grid">' + "".join(
+                f'<a class="mini-link" href="{root}/{path_for(n["slug"])}index.html#other-numbers">'
+                f'<span>{esc(n["name"])} — {esc(a["label"])}</span>'
+                f'<strong>{esc(a["number"])}</strong></a>'
+                for n, a, nat in alt_matches
+            ) + '</div></div>'
+        )
+    other_links = "".join(
+        f'<a class="shortcut-link" href="{root}/prefix/{p["code"]}/index.html">'
+        f'<span class="shortcut-name">{esc(p["code"])}</span>'
+        f'<span class="shortcut-num">{prefix_count_text(data, p["code"])}</span></a>'
+        for p in PREFIX_HUBS if p["code"] != code
+    )
+    body = f"""<main>
+<section class="page-head">
+  <div class="wrap">
+    <nav class="crumb" aria-label="위치"><a href="{root}/index.html">콜체크</a><span>/</span><span>{esc(code)} 번호대</span></nav>
+    <p class="kicker">번호대별 허브</p>
+    <h1>{esc(spec['title'])}</h1>
+    <p class="page-sub">{esc(spec['blurb'])} {esc(code)}로 시작하는 공식 번호 {len(matched)}곳의 운영시간과 상담원 연결 방법을 확인하세요.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <p class="result-line">{esc(code)} 번호대 {len(matched)}곳</p>
+    {grid}
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="wrap">
+    {alt_html}
+    <div class="content-block">
+      <h2>다른 번호대 보기</h2>
+      <div class="shortcut-links">{other_links}</div>
+    </div>
+    <div class="content-block">
+      <h2>번호대 읽는 법과 사칭 구분</h2>
+      <div class="mini-grid">
+        <a class="mini-link" href="{root}/guide/number-prefixes/index.html"><span>1588·1899·1644·070·080, 번호 앞자리로 성격을 읽는 법</span><strong>번호 읽기</strong></a>
+        <a class="mini-link" href="{root}/guide/070-1588-missed-call-scam-report/index.html"><span>070·1588·1661 부재중 전화 공식 vs 스팸 구분 리포트</span><strong>총정리 리포트</strong></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>"""
+    title = f"{spec['title']} | 콜체크"
+    desc = (f"{spec['blurb']} {code}로 시작하는 공식 번호 {len(matched)}곳의 운영시간, 상담원 연결 방법, "
+            "무료번호 여부를 한 화면에 정리했습니다.")
+    extra = f'<script type="application/ld+json">{json.dumps({
+        "@context": "https://schema.org", "@type": "CollectionPage", "name": spec["title"],
+        "url": f"{base}/prefix/{code}/", "inLanguage": "ko-KR", "description": desc,
+    }, ensure_ascii=False)}</script>'
+    return page(title, desc, root, body, data, f"{base}/prefix/{code}/", extra, "page-cat")
+
+
+# ---------------------------------------------------------------- 최신 사칭·스미싱 주의
+# 2026년 12월 실제 사칭·스미싱 동향(금융감독원 소비자경보 2026-30호 등)을
+# 번호 상세 페이지의 3초 결론 바로 아래에 카테고리별 주의 박스로 붙인다.
+SCAM_ALERTS = {
+    "delivery-shopping": {
+        "title": "택배·쇼핑몰 사칭 스미싱 — '재배송비' 가짜 결제창 주의",
+        "items": [
+            "금융감독원 소비자경보 2026-30호(2026-12-14): '배송 불가·재배송비 결제' 가짜 결제창에 카드정보를 입력하도록 유도한 뒤 해외 고액 부정결제를 일으키는 스미싱이 늘고 있습니다. 재배송비 4,000원을 내려다 약 270만원이 결제된 사례가 있습니다.",
+            "택배사·쇼핑몰 발신번호를 도용한 문자도 있습니다(예: 쿠팡 1577-7011로 표시된 문자). 링크를 누르지 말고 공식 앱에서 주문·배송 상태를 직접 확인하세요.",
+            "카드정보를 입력했다면 즉시 카드사에 카드 정지를 요청하고 112·1332로 신고하세요.",
+        ],
+        "links": [("118", "tel:118"), ("112", "tel:112"), ("1332", "tel:1332"),
+                  ("12월 스미싱 사례 자세히", "guide/070-1588-missed-call-scam-report/index.html#dec-2026-scams")],
+    },
+    "finance": {
+        "title": "카드사·은행·보험사 사칭 전화·문자 주의",
+        "items": [
+            "'신청하지 않은 카드 배송', '치과 치료 환급 혜택' 등을 빙자한 사칭 전화·문자와 가짜 취소 번호 안내가 늘고 있습니다.",
+            "카드사·은행·보험사는 전화로 비밀번호·인증번호·앱 설치·원격제어를 요구하지 않습니다. 요구가 나오면 끊고 카드 뒷면이나 이 페이지의 공식 번호로 직접 다시 전화하세요.",
+            "이미 결제·송금했거나 정보를 입력했다면 112 또는 금융감독원 1332로 신고하고 카드사에 카드 정지를 요청하세요.",
+        ],
+        "links": [("112", "tel:112"), ("1332", "tel:1332"), ("118", "tel:118"),
+                  ("12월 스미싱 사례 자세히", "guide/070-1588-missed-call-scam-report/index.html#dec-2026-scams")],
+    },
+    "telecom": {
+        "title": "'통신 서비스 정지 예정' 자동음성·이관부서 사칭 주의",
+        "items": [
+            "'통신 서비스가 2시간 뒤 정지 예정'이라는 자동음성으로 ARS 1번을 누르게 한 뒤 상담원을 사칭하는 전화가 늘고 있습니다.",
+            "인터넷 이관부서를 사칭해 계좌·카드 정보나 앱 설치를 요구하는 경우도 있습니다. 통신사는 전화로 앱 설치나 계좌 이체를 요구하지 않습니다.",
+            "정지 안내가 의심되면 끊고 이 페이지의 공식 고객센터 번호나 공식 앱에서 직접 확인하세요.",
+        ],
+        "links": [("118", "tel:118"), ("112", "tel:112"),
+                  ("12월 스미싱 사례 자세히", "guide/070-1588-missed-call-scam-report/index.html#dec-2026-scams")],
+    },
+    "public": {
+        "title": "법원·검찰·교통민원24 사칭 문자·전화 주의",
+        "items": [
+            "'법원·법인·세관·우체국 등기 반송' 안내를 빙자한 문자와 중수청·검찰을 사칭하는 전화가 늘고 있습니다.",
+            "'교통민원24' 사칭 과태료 문자에 주의하세요. 경찰청 교통 과태료 전자고지서는 카카오톡·PASS로만 발송되고 문자메시지로는 보내지 않습니다(가짜 결제창 1만5,000원→약 650만원 피해 사례).",
+            "기관을 사칭해 송금이나 카드정보를 요구하면 끊고 112·118로 신고하세요.",
+        ],
+        "links": [("112", "tel:112"), ("118", "tel:118"), ("1332", "tel:1332"),
+                  ("12월 스미싱 사례 자세히", "guide/070-1588-missed-call-scam-report/index.html#dec-2026-scams")],
+    },
+    "general": {
+        "title": "발신번호 도용 스미싱·070 대량 광고 전화 주의",
+        "items": [
+            "공식 번호를 도용하거나 070 대량 광고 대역(070-8997-xxxx·070-7737~7739-xxxx·070-4198-xxxx)으로 발신해 앱 설치·결제를 유도하는 스미싱이 늘고 있습니다.",
+            "문자 속 링크를 누르지 말고, 의심되면 끊고 이 페이지의 공식 번호로 직접 확인하세요.",
+            "스미싱·스팸 신고는 118, 사기·사칭 신고는 112입니다.",
+        ],
+        "links": [("118", "tel:118"), ("112", "tel:112"),
+                  ("12월 스미싱 사례 자세히", "guide/070-1588-missed-call-scam-report/index.html#dec-2026-scams")],
+    },
+}
+SCAM_ALERT_CATEGORY = {
+    "delivery": "delivery-shopping", "shopping": "delivery-shopping",
+    "finance": "finance", "insurance": "finance",
+    "telecom": "telecom", "public": "public",
+}
+
+
+def scam_alert_block(n: dict, root: str) -> str:
+    """번호 상세 페이지의 '최신 사칭·스미싱 주의' 콜아웃 박스(카테고리별)."""
+    key = SCAM_ALERT_CATEGORY.get(n["category"], "general")
+    a = SCAM_ALERTS[key]
+    items = "".join(f"<li>{esc(t)}</li>" for t in a["items"])
+    links = " · ".join(
+        f'<a href="{esc(h if h.startswith("tel:") else root + "/" + h)}">{esc(label)}</a>'
+        for label, h in a["links"]
+    )
+    return f"""<aside class="scam-alert" id="scam-alert" aria-label="최신 사칭·스미싱 주의">
+  <p class="scam-alert-kicker">최신 사칭·스미싱 주의 · 2026년 12월</p>
+  <h2 class="scam-alert-title">{esc(a["title"])}</h2>
+  <ul class="scam-alert-list">{items}</ul>
+  <p class="scam-alert-links">신고·확인: {links}</p>
+</aside>"""
 
 
 LUNCH_RE = re.compile(r"점심\s*(\d{2}:\d{2}~\d{2}:\d{2})")
@@ -715,6 +1095,7 @@ def page(title: str, description: str, root: str, body: str, data: dict,
 <meta property="og:url" content="{canonical}">
 <meta name="theme-color" content="#0E2C4A">
 <link rel="icon" href="{root}/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="콜체크 최신 업데이트" href="{root}/rss.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -834,8 +1215,8 @@ def build_index(data: dict) -> str:
         for no, t, d in guide
     )
 
-    # 홈은 검색용 번호 카드(전체 114곳)가 이미 있어서, 카테고리 블록에 같은 114곳을
-    # 미니 링크로 또 나열하지 않는다(외부 리뷰: 같은 114곳 2~3번 반복).
+    # 홈은 검색용 번호 카드가 이미 있어서, 카테고리 블록에 같은 번호를
+    # 미니 링크로 또 나열하지 않는다(외부 리뷰: 같은 번호 2~3번 반복).
     # 여기서는 8개 카테고리 입구만 카드로 보여 주고, 각 카테고리 페이지로 보낸다.
     cat_sections = ""
     for c in data["categories"]:
@@ -847,6 +1228,13 @@ def build_index(data: dict) -> str:
   <span class="cat-card-go">번호 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></span>
 </a>"""
     cat_sections = f'<div class="cat-card-grid">{cat_sections}</div>'
+
+    prefix_cards = "".join(
+        f'<a class="shortcut-link" href="{root}/prefix/{p["code"]}/index.html">'
+        f'<span class="shortcut-name">{esc(p["code"])}</span>'
+        f'<span class="shortcut-num">{prefix_count_text(data, p["code"])}</span></a>'
+        for p in PREFIX_HUBS
+    )
 
     body = f"""<main>
 <section class="hero">
@@ -932,6 +1320,20 @@ def build_index(data: dict) -> str:
       <p class="section-desc">총정리 리포트와 실전 가이드 {len(GUIDES)}편입니다.</p>
     </div>
     <div class="guide-grid">{''.join(guide_card(g, root) for g in GUIDES)}</div>
+  </div>
+</section>
+
+<section class="section section-alt" id="prefixes">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="kicker">번호대별 찾기</p>
+        <h2>앞자리로 번호대별로 찾기</h2>
+      </div>
+      <p class="section-desc">1588·1577·1544·1599·1644·1899·080·070 번호를 앞자리별로 모았습니다.</p>
+    </div>
+    <div class="shortcut-group"><div class="shortcut-links">{prefix_cards}</div></div>
+    <p class="hours-note">번호 앞자리의 성격과 통화료 차이는 <a href="{root}/guide/number-prefixes/index.html">번호 앞자리로 성격을 읽는 법</a>, 070·1588 사칭 구분은 <a href="{root}/guide/070-1588-missed-call-scam-report/index.html">부재중 전화 공식 vs 스팸 구분 리포트</a>에서 자세히 볼 수 있습니다.</p>
   </div>
 </section>
 
@@ -1037,7 +1439,8 @@ def build_number(data: dict, n: dict) -> str:
     verified = n.get("verified_on") or VERIFIED_ON
     cat = next(c for c in data["categories"] if c["slug"] == n["category"])
     related = [x for x in data["numbers"] if x["category"] == n["category"] and x["slug"] != n["slug"]][:4]
-    faq = faq_with_weekend(n)
+    faq = faq_with_what_call(n, faq_with_weekend(n))
+    prefix_spec = prefix_hub_for(n["digits"])
     inquiries = "".join(f'<li class="tag-chip">{esc(c)}</li>' for c in inquiry_chips(n))
 
     reasons = "".join(
@@ -1103,8 +1506,15 @@ def build_number(data: dict, n: dict) -> str:
         for slug in GUIDES_FOR_CATEGORY.get(n["category"], []) if slug in guide_by_slug
     )
 
-    telecom_section = (f"\n      {telecom_shortcut_block(data, root, n['slug'])}\n"
-                       if n["category"] == "telecom" else "")
+    shortcut_section = (telecom_shortcut_block(data, root, n["slug"])
+                        if n["category"] == "telecom"
+                        else category_shortcut_block(data, root, n))
+    shortcut_html = f"\n      {shortcut_section}\n" if shortcut_section else ""
+    prefix_fact = (
+        f'<div><dt>번호대</dt><dd><a href="{root}/prefix/{prefix_spec["code"]}/index.html">'
+        f'{prefix_spec["code"]} 번호 전체 보기</a></dd></div>'
+        if prefix_spec else ""
+    )
     keywords_meta = ", ".join([n["name"], n["number"], n["digits"], "고객센터", "전화번호", "운영시간", "부재중", "발신 사유", "스팸 확인"] + n.get("keywords", [])[:6])
 
     faq_ld = {
@@ -1191,6 +1601,8 @@ def build_number(data: dict, n: dict) -> str:
         </div>
       </section>
 
+      {scam_alert_block(n, root)}
+
       <section class="content-block" id="inquiry">
         <h2>자주 찾는 문의</h2>
         <p class="muted">이 번호로 연결해 주로 묻는 문의 유형입니다. 아래 처리 순서와 함께 보세요.</p>
@@ -1228,7 +1640,7 @@ def build_number(data: dict, n: dict) -> str:
       </section>
 
       {related_block(data, n, root)}
-{telecom_section}
+{shortcut_html}
       <section class="content-block" id="source">
         <h2>출처와 확인일</h2>
         <p class="muted">{esc(n['name'])} 공식 안내를 {fmt_date(verified)}에 확인해 정리했습니다. 번호와 운영시간은 사정에 따라 바뀔 수 있으니 중요한 업무 전에는 공식 페이지에서 다시 확인하세요.</p>
@@ -1244,6 +1656,7 @@ def build_number(data: dict, n: dict) -> str:
           <div><dt>평일</dt><dd{' class="unknown"' if hours_unknown(n['hours']['weekday']) else ''}>{esc(n['hours']['weekday'])}</dd></div>
           <div><dt>토요일</dt><dd{' class="unknown"' if hours_unknown(n['hours']['saturday']) else ''}>{esc(n['hours']['saturday'])}</dd></div>
           <div><dt>일요일</dt><dd{' class="unknown"' if hours_unknown(n['hours']['sunday']) else ''}>{esc(n['hours']['sunday'])}</dd></div>
+          {prefix_fact}
           <div><dt>확인일</dt><dd>{fmt_date(verified)}</dd></div>
         </dl>
         <a class="btn btn-navy btn-block" href="tel:{esc(n['tel'])}">전화 걸기</a>
@@ -1266,9 +1679,16 @@ def build_number(data: dict, n: dict) -> str:
 </a>"""
 
     variants = f" ({n['digits']})" if '-' in n['number'] else ""
-    title = f"{n['number']} {n['name']} 고객센터 전화번호 · 부재중 발신 사유·스팸 확인 | 콜체크"
-    desc = (f"{n['number']} {n['name']} 고객센터 전화번호{variants}입니다. 부재중 전화가 왔을 때 "
-            f"발신 사유와 스팸·사칭 여부, 운영시간, 상담원 연결 방법을 바로 확인하세요. {n['tagline']}.")
+    name_label = n["name"] if n["name"].endswith("고객센터") else f"{n['name']} 고객센터"
+    title = f"{n['number']} {name_label} 전화번호·상담원 연결·운영시간 | 콜체크"
+    desc = (f"{n['number']} {name_label} 전화번호{variants}입니다. "
+            "무슨 전화인지, 운영시간과 상담원 연결 방법, 무료번호 여부를 확인하세요. "
+            f"부재중 발신 사유와 스팸·사칭 구별, ARS 연결 순서를 정리했습니다. {n['tagline']}.")
+    extra_short = " 공식 번호와 확인일을 함께 정리했습니다."
+    if len(desc) + len(extra_short) <= 160:
+        desc += extra_short
+    if len(desc) < 140:
+        desc += " 공식 안내 기준으로 정리했습니다."
     return page(title, desc, root, body, data, url_for(base, n["slug"]), extra, "page-number")
 
 
@@ -1641,11 +2061,14 @@ def build_guide(data: dict, g: dict) -> str:
     sections = ""
     for idx, section in enumerate(g["sections"]):
         h2, paragraphs = section[0], section[1]
-        bullets = section[2] if len(section) > 2 else []
+        bullets = section[2] if len(section) > 2 and isinstance(section[2], list) else []
+        opts = (section[3] if len(section) > 3 and isinstance(section[3], dict) else
+                (section[2] if len(section) > 2 and isinstance(section[2], dict) else {}))
+        anchor = f' id="{esc(opts["id"])}"' if opts.get("id") else ""
         body = "".join(f"<p>{rich(p, root)}</p>" for p in paragraphs)
         if bullets:
             body += '<ul class="prose-list">' + "".join(f"<li>{rich(b, root)}</li>" for b in bullets) + "</ul>"
-        sections += f"<h2>{esc(h2)}</h2>{body}"
+        sections += f"<h2{anchor}>{esc(h2)}</h2>{body}"
         sections += "".join(tables_by_after.get(idx, []))
 
     extra_head = ""
@@ -1771,6 +2194,8 @@ def build_sitemap(data: dict) -> str:
         urls.append((f"/guide/{g['slug']}/", "0.6", g["updated"]))
     for c in data["categories"]:
         urls.append((f"/category/{c['slug']}/", "0.7"))
+    for p in PREFIX_HUBS:
+        urls.append((f"/prefix/{p['code']}/", "0.7"))
     for n in data["numbers"]:
         urls.append((f"/{path_for(n['slug'])}", "0.9", n.get("verified_on") or VERIFIED_ON))
     items = ""
@@ -1784,7 +2209,56 @@ def build_sitemap(data: dict) -> str:
 
 def build_robots(data: dict) -> str:
     base = data["site"]["base_url"]
-    return f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n"
+    return ("User-agent: *\nAllow: /\n\n"
+            "User-agent: Daumoa\nAllow: /\n\n"
+            "User-agent: Yeti\nAllow: /\n\n"
+            f"Sitemap: {base}/sitemap.xml\n")
+
+
+def build_rss(data: dict) -> str:
+    """최신 갱신 번호·가이드를 담은 가벼운 RSS 2.0 피드.
+
+    다음(Daum)·네이버 크롤러가 사이트의 최신 변경을 다시 발견할 수 있도록
+    새로 확인한 번호(verified_on)와 갱신한 가이드를 최신순으로 싣는다.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    kst = timezone(timedelta(hours=9))
+
+    def rfc(iso: str) -> str:
+        d = datetime.strptime(iso, "%Y-%m-%d").replace(tzinfo=kst)
+        days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        return f"{days[d.weekday()]}, {d.day:02d} {months[d.month - 1]} {d.year} 09:00:00 +0900"
+
+    base = data["site"]["base_url"]
+    entries = []
+    for n in data["numbers"]:
+        d = n.get("verified_on") or VERIFIED_ON
+        entries.append((d, 0, f"{base}/{path_for(n['slug'])}",
+                        f"{n['number']} {n['name']} 고객센터 전화번호·상담원 연결·운영시간",
+                        f"{n['name']} {n['number']} 공식 번호의 운영시간과 상담원 연결 방법, 전화가 오는 이유를 정리했습니다."))
+    for g in GUIDES:
+        entries.append((g.get("updated") or SITE_UPDATED_ON, 1, f"{base}/guide/{g['slug']}/",
+                        g["title"], g["description"]))
+    entries.sort(key=lambda e: e[0], reverse=True)
+    items = ""
+    for d, kind, link, title, desc in entries[:40]:
+        items += ("    <item>\n"
+                  f"      <title>{esc(title)}</title>\n"
+                  f"      <link>{esc(link)}</link>\n"
+                  f"      <guid isPermaLink=\"true\">{esc(link)}</guid>\n"
+                  f"      <pubDate>{rfc(d)}</pubDate>\n"
+                  f"      <description>{esc(desc)}</description>\n"
+                  "    </item>\n")
+    return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            "<rss version=\"2.0\">\n  <channel>\n"
+            "    <title>콜체크 최신 업데이트</title>\n"
+            f"    <link>{base}/</link>\n"
+            "    <description>부재중 전화 번호·공식 고객센터 번호와 가이드의 최신 갱신 소식</description>\n"
+            "    <language>ko</language>\n"
+            f"    <lastBuildDate>{rfc(SITE_UPDATED_ON)}</lastBuildDate>\n"
+            f"{items}  </channel>\n</rss>\n")
 
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -1808,6 +2282,8 @@ def main() -> None:
     write(ROOT / "directory.html", build_directory(data))
     for c in data["categories"]:
         write(ROOT / "category" / c["slug"] / "index.html", build_category(data, c))
+    for p in PREFIX_HUBS:
+        write(ROOT / "prefix" / p["code"] / "index.html", build_prefix(data, p))
     for n in data["numbers"]:
         write(ROOT / "number" / n["slug"] / "index.html", build_number(data, n))
         # 구 경로 호환(/n/{slug}/) — 검색엔진에는 정식 주소만 남깁니다.
@@ -1829,6 +2305,7 @@ def main() -> None:
     write(ROOT / "404.html", build_404(data))
     write(ROOT / "sitemap.xml", build_sitemap(data))
     write(ROOT / "robots.txt", build_robots(data))
+    write(ROOT / "rss.xml", build_rss(data))
     write(ROOT / "assets" / "favicon.svg", FAVICON)
     write(ROOT / ".nojekyll", "")
 

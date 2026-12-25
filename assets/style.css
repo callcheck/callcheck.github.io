@@ -450,6 +450,33 @@ img, svg { display: block; }
 }
 .verdict b { color: var(--green); }
 
+/* 최신 사칭·스미싱 주의 콜아웃 (번호 상세 3초 결론 아래) */
+.scam-alert {
+  margin: 0 0 30px; padding: 18px 20px 16px; border: 1px solid #f0d9b5;
+  border-left: 4px solid #c77700; border-radius: 9px; background: #fffaf0;
+}
+.scam-alert-kicker {
+  display: inline-block; margin: 0; padding: 3px 8px; border-radius: 4px;
+  background: #ffefcf; color: #915600; font-size: 12px; font-weight: 800; letter-spacing: 0.01em;
+}
+.scam-alert-title {
+  margin: 9px 0 10px; font-size: 17px; line-height: 1.45; font-weight: 800;
+  color: #5c3600; letter-spacing: -0.02em; word-break: keep-all;
+}
+.scam-alert-list { display: flex; flex-direction: column; gap: 7px; }
+.scam-alert-list li { position: relative; padding-left: 14px; font-size: 14px; line-height: 1.7; color: #5a4630; }
+.scam-alert-list li::before {
+  content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px;
+  border-radius: 50%; background: #c77700;
+}
+.scam-alert-links {
+  margin-top: 12px; padding-top: 11px; border-top: 1px dashed #ecd5ad;
+  font-size: 13.5px; font-weight: 600; line-height: 1.7; color: #6b4a1c;
+}
+.scam-alert-links a {
+  color: var(--blue-dark); font-weight: 800; text-decoration: underline; text-underline-offset: 2px;
+}
+
 .hours-table, .ars-table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); }
 .hours-table th, .hours-table td, .ars-table th, .ars-table td {
   padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14.5px; text-align: left;
@@ -710,6 +737,10 @@ img, svg { display: block; }
   .detail-body { padding: 34px 0 56px; }
   .content-block { padding-bottom: 26px; margin-bottom: 26px; }
   .content-block h2 { font-size: 19px; }
+  .scam-alert { padding: 15px 15px 13px; margin-bottom: 24px; }
+  .scam-alert-title { font-size: 16px; }
+  .scam-alert-list li { font-size: 13.5px; line-height: 1.68; }
+  .scam-alert-links { font-size: 13px; }
   .timing-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .link-grid { grid-template-columns: 1fr; }
   .related-grid { grid-template-columns: 1fr; }
