@@ -1104,7 +1104,8 @@ def footer(data: dict, root: str) -> str:
 
 
 def page(title: str, description: str, root: str, body: str, data: dict,
-         canonical: str, extra_head: str = "", body_class: str = "") -> str:
+         canonical: str, extra_head: str = "", body_class: str = "",
+         robots: str = "index,follow") -> str:
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1112,7 +1113,7 @@ def page(title: str, description: str, root: str, body: str, data: dict,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="{robots}">
 <meta name="naver-site-verification" content="0e5afe4459951ad98fe31242d4e53d420dfd5ac8" />
 {GA_SNIPPET}
 <link rel="canonical" href="{canonical}">
@@ -2034,8 +2035,12 @@ def hub_table_html(tbl: dict, data: dict, root: str) -> str:
             else:
                 parts = []
                 for num, label in extras:
+                    tel_num = digits_of(num)
+                    # 해외에서 거는 국가번호(+82 …)는 tel: 링크에도 +를 붙여야 국제전화로 연결된다.
+                    if tel_num.startswith("82") and len(tel_num) >= 10:
+                        tel_num = "+" + tel_num
                     parts.append(
-                        f'<span class="hub-alt"><a href="tel:{esc(digits_of(num))}">{esc(num)}</a>'
+                        f'<span class="hub-alt"><a href="tel:{esc(tel_num)}">{esc(num)}</a>'
                         f'<span class="hub-extra">{esc(label)}</span></span>'
                     )
                 extra_html = "".join(parts) if parts else "—"
@@ -2209,7 +2214,8 @@ def build_404(data: dict) -> str:
 </section>
 </main>"""
     return page("페이지를 찾을 수 없습니다 | 콜체크", "요청하신 페이지를 찾을 수 없습니다.",
-                "", body, data, data["site"]["base_url"] + "/404.html", "", "page-404")
+                "", body, data, data["site"]["base_url"] + "/404.html", "", "page-404",
+                robots="noindex,follow")
 
 
 def build_sitemap(data: dict) -> str:
