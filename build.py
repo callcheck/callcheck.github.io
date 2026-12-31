@@ -27,7 +27,14 @@ SITE_NAME_EN = "CallCheck"
 # 번호별 확인일(verified_on)이 없는 기존 항목의 기준일 — 2026-12-13 초기 일괄 확인
 VERIFIED_ON = "2026-12-13"
 # 사이트 전체 최종 갱신일 — 가장 최근에 검증·수정한 날짜
-SITE_UPDATED_ON = "2026-12-26"
+SITE_UPDATED_ON = "2026-12-31"
+
+# 공유 카드(Open Graph) 이미지 — assets/og-callcheck.png(대표)와 카테고리별 이미지
+OG_IMAGE_PATH = "/assets/og-callcheck.png"
+OG_IMAGE_ALT = "콜체크 — 부재중 전화, 3초 안에 공식 주인을 확인"
+
+def og_image_for_category(slug: str | None) -> str:
+    return f"/assets/og-cat-{slug}.png" if slug else OG_IMAGE_PATH
 
 # Google Analytics 4 — CallCheck KR property
 GA_MEASUREMENT_ID = "G-GZZR5VXR9E"
@@ -68,9 +75,13 @@ def rich(text: str, root: str) -> str:
             href = target
             out.append(f'<a href="{esc(href)}" target="_blank" rel="noopener noreferrer">{label}</a>')
         else:
-            href = f"{root}/{target.lstrip('/')}"
-            if not href.endswith("index.html"):
-                href = href.rstrip("/") + "/index.html"
+            # 내부 링크는 디렉터리 주소(/number/slug/)로 통일한다(index.html 없이).
+            path_part, _, frag = target.partition("#")
+            href = f"{root}/{path_part.lstrip('/')}"
+            if not href.endswith("/"):
+                href = href.rstrip("/") + "/"
+            if frag:
+                href += "#" + frag
             out.append(f'<a href="{esc(href)}">{label}</a>')
         last = m.end()
     out.append(esc(text[last:]))
@@ -327,6 +338,7 @@ BUSY_BY_CATEGORY = {
     "public": "민원 마감일과 연말정산 시즌에 상담이 몰립니다.",
     "insurance": "사고·재해가 많은 시기와 갱신·만기 시즌에 몰립니다.",
     "travel": "연휴 직전과 성수기 예약이 열리는 시각에 몰립니다.",
+    "medical": "월요일 오전과 진료 시작 전 시간대에 예약·문의 전화가 몰립니다.",
 }
 
 GUIDES_FOR_CATEGORY = {
@@ -335,9 +347,10 @@ GUIDES_FOR_CATEGORY = {
     "finance": ["credit-card-loss-hotline", "bank-customer-service-numbers", "070-1588-missed-call-scam-report"],
     "delivery": ["delivery-parcel-customer-service", "delivery-sms-smishing", "delivery-claim-steps"],
     "shopping": ["070-1588-missed-call-scam-report", "billing-subscription-inquiry", "non-call-alternatives"],
-    "public": ["070-1588-missed-call-scam-report", "call-center-busy-hours", "missed-call-checklist"],
+    "public": ["regional-area-codes", "070-1588-missed-call-scam-report", "call-center-busy-hours"],
     "insurance": ["070-1588-missed-call-scam-report", "call-center-busy-hours", "voice-phishing-response"],
     "travel": ["070-1588-missed-call-scam-report", "call-center-busy-hours", "non-call-alternatives"],
+    "medical": ["regional-area-codes", "call-center-busy-hours", "missed-call-checklist"],
 }
 
 # ---------------------------------------------------------------- 관련 번호 묶음
@@ -382,7 +395,10 @@ RELATED_TOPICS = [
         "kbbank-1588-9999", "shinhanbank-1599-8000", "kakaobank-1599-3333",
         "wooribank-1588-5000", "hanabank-1588-1111", "nhbank-1661-3000",
         "ibkbank-1566-2566", "tossbank-1661-7654", "kbank-1522-1000",
-        "scfirstbank-1588-1599", "toss-1599-4905",
+        "scfirstbank-1588-1599", "toss-1599-4905", "suhyup-1588-1515",
+    ]},
+    {"id": "finance-other", "label": "상호금융·새마을금고", "slugs": [
+        "mg-1599-9000",
     ]},
     {"id": "finance-card", "label": "카드·결제·분실신고", "slugs": [
         "samsungcard-1588-8700", "hyundaicard-1577-6000", "shinhancard-1544-7000",
@@ -426,14 +442,26 @@ RELATED_TOPICS = [
     {"id": "public-life", "label": "소비자·법률 상담", "slugs": [
         "consumer1372-1372", "klac-132",
     ]},
-    {"id": "public-120", "label": "지역 민원 콜센터(120)", "slugs": [
+    {"id": "public-120", "label": "지역 민원 콜센터(지역번호 120)", "slugs": [
         "seoul120-02-120", "incheon120-032-120", "gyeonggi120-031-120",
         "busan120-051-120", "daegu120-053-120", "daejeon120-042-120",
         "gwangju120-062-120", "ulsan120-052-120", "jeju120-064-120",
+        "gangwon120-033-120", "chungnam120-041-120", "gyeongnam120-055-120",
+        "gyeongbuk120-054-120", "jeonnam120-061-120", "sejong120-044-120",
+        "jeonbuk-063-280-2114",
+    ]},
+    {"id": "public-transit", "label": "도시철도·고속도로", "slugs": [
+        "seoulmetro-1577-1234", "dtro-053-643-2114", "djtc-042-539-3114",
+        "grtc-062-604-8000", "koreaexpressway-1588-2504",
+    ]},
+    {"id": "medical-univ", "label": "지역 거점 대학병원", "slugs": [
+        "pnuh-051-240-7000", "jejunuh-064-717-1114", "gnuh-055-750-8000",
+        "knuh-033-258-2000", "jbuh-1577-7877",
     ]},
     {"id": "public-gas", "label": "도시가스 고객센터", "slugs": [
         "samchullygas-1544-3002", "yescogas-1544-3131", "seoulgas-1588-5788",
         "koone-1599-3366", "busangas-1544-0009", "kdgas-1577-8181",
+        "daesungenergy-1577-1190",
     ]},
     {"id": "public-consular", "label": "해외 안전·영사", "slugs": [
         "consular-02-3210-0404",
@@ -455,12 +483,89 @@ RELATED_TOPICS = [
         "hyundai-080-600-6000", "kia-080-200-2000", "tesla-080-617-1399",
         "bmw-080-700-8000", "benz-080-001-1886",
     ]},
+    {"id": "travel-rail", "label": "철도·고속철도", "slugs": [
+        "korail-1588-7788",
+    ]},
 ]
 
 RELATED_TOPIC_BY_SLUG: dict[str, dict] = {}
 for _topic in RELATED_TOPICS:
     for _slug in _topic["slugs"]:
         RELATED_TOPIC_BY_SLUG.setdefault(_slug, _topic)
+
+# '함께 보는 번호' 묶음에서 먼저 보여 줄 다른 분야 순서.
+# 은행 → 카드·금융민원, OTT → 배달·쇼핑, 택배 → 국제특송처럼 실제로 이어서 찾는 순서다.
+TOPIC_CROSS: dict[str, list[str]] = {
+    "finance-bank": ["finance-card", "finance-report", "finance-local"],
+    "finance-card": ["finance-bank", "finance-report", "finance-local"],
+    "finance-local": ["finance-bank", "finance-card", "finance-report"],
+    "finance-report": ["finance-card", "finance-bank", "finance-local"],
+    "finance-other": ["finance-bank", "finance-card", "finance-report"],
+    "shopping-ott": ["shopping-food", "shopping-online"],
+    "shopping-online": ["shopping-ott", "shopping-food"],
+    "shopping-food": ["shopping-ott", "shopping-online"],
+    "delivery-domestic": ["delivery-intl"],
+    "delivery-intl": ["delivery-domestic"],
+    "public-120": ["public-civil", "public-welfare", "public-transit"],
+    "public-civil": ["public-120", "public-welfare", "public-transit"],
+    "public-transit": ["public-120", "public-civil"],
+    "public-welfare": ["public-civil", "public-120"],
+    "public-gas": ["public-120", "public-civil"],
+    "public-life": ["public-civil", "public-welfare"],
+    "public-consular": ["public-civil", "public-120"],
+    "travel-air": ["travel-rail", "travel-car"],
+    "travel-car": ["travel-rail", "travel-air"],
+    "travel-rail": ["travel-air", "travel-car"],
+    "appliance-as": ["appliance-rental", "appliance-heating", "appliance-it", "appliance-home"],
+    "appliance-rental": ["appliance-home", "appliance-as", "appliance-heating"],
+    "appliance-heating": ["appliance-as", "appliance-home"],
+    "appliance-it": ["appliance-as", "appliance-home"],
+    "appliance-home": ["appliance-rental", "appliance-as"],
+    "insurance-damage": ["insurance-life"],
+    "insurance-life": ["insurance-damage"],
+    "telecom": ["mvno"],
+    "mvno": ["telecom"],
+    "medical-univ": [],
+}
+
+
+def related_cluster(data: dict, n: dict, picks: list[dict], limit: int = 8) -> list[dict]:
+    """상세 페이지 '함께 보는 번호' — 다른 분야로 건너가는 내부 링크 칩.
+
+    같은 분야(관련 번호 카드)만 이어 주면 클러스터가 닫혀 있어서, 은행을 찾다가
+    카드·금융민원으로, OTT를 찾다가 배달·쇼핑으로, 택배를 찾다가 국제특송으로
+    이어지는 횡단 링크를 카드 아래 칩으로 붙인다.
+    """
+    topic = RELATED_TOPIC_BY_SLUG.get(n["slug"])
+    if not topic:
+        return []
+    by_slug = {x["slug"]: x for x in data["numbers"]}
+    by_id = {t["id"]: t for t in RELATED_TOPICS}
+    taken = {n["slug"]} | {x["slug"] for x in picks}
+    order = TOPIC_CROSS.get(topic["id"])
+    if order is None:
+        # 지정이 없으면 같은 카테고리의 다른 묶음을 데이터 순서대로 쓴다.
+        cat = n["category"]
+        order = [t["id"] for t in RELATED_TOPICS
+                 if t["id"] != topic["id"] and any(by_slug.get(s, {}).get("category") == cat for s in t["slugs"])]
+    chips: list[dict] = []
+    for tid in order:
+        other = by_id.get(tid)
+        if not other:
+            continue
+        per_topic = 0
+        for slug in list(other.get("core", [])) + other["slugs"]:
+            x = by_slug.get(slug)
+            if not x or slug in taken:
+                continue
+            taken.add(slug)
+            chips.append(x)
+            per_topic += 1
+            if per_topic >= 3 or len(chips) >= limit:
+                break
+        if len(chips) >= limit:
+            break
+    return chips[:limit]
 
 
 def related_numbers(data: dict, n: dict, limit: int = 6) -> tuple[list[dict], str]:
@@ -505,17 +610,34 @@ def related_block(data: dict, n: dict, root: str) -> str:
                 '      </section>')
     cat_map = {c["slug"]: c for c in data["categories"]}
     cards = "".join(
-        f'<a class="related-card" href="{root}/{path_for(x["slug"])}index.html">'
+        f'<a class="related-card" href="{root}/{path_for(x["slug"])}">'
         f'<span class="related-card-cat">{esc(cat_map[x["category"]]["short"])}</span>'
         f'<strong class="related-card-name">{esc(x["name"])}</strong>'
         f'<span class="related-card-phone">{esc(x["number"])}</span>'
         f'<span class="related-card-desc">{esc(x["tagline"])}</span></a>'
         for x in picks
     )
+    cluster = related_cluster(data, n, picks)
+    cluster_html = ""
+    if cluster:
+        chips_html = "".join(
+            f'<a class="shortcut-link" href="{root}/{path_for(x["slug"])}">'
+            f'<span class="shortcut-name">{esc(x["name"])}</span>'
+            f'<span class="shortcut-num">{esc(x["number"])}</span></a>'
+            for x in cluster
+        )
+        cluster_html = (
+            '<div class="related-also">'
+            '<p class="related-also-title">함께 보는 번호 <span>다른 분야에서 이어서 찾는 번호</span></p>'
+            f'<div class="shortcut-links">{chips_html}</div>'
+            '</div>'
+        )
     return f"""<section class="content-block" id="related-numbers">
         <h2>관련 번호</h2>
         <p class="muted">‘{esc(label)}’ 분야에서 함께 찾는 번호입니다. 검색한 번호로 해결이 안 되면 아래 번호도 확인해 보세요.</p>
         <div class="related-grid">{cards}</div>
+        {cluster_html}
+        <p class="hours-note">{esc(n["category_name"])} 번호 {sum(1 for x in data["numbers"] if x["category"] == n["category"])}곳은 <a href="{root}/category/{n["category"]}/">{esc(n["category_name"])} 카테고리</a>에서 한 번에 볼 수 있습니다.</p>
       </section>"""
 
 
@@ -575,8 +697,9 @@ CATEGORY_SHORTCUTS = {
                 "kbbank-1588-9999", "shinhanbank-1599-8000", "kakaobank-1599-3333",
                 "wooribank-1588-5000", "hanabank-1588-1111", "nhbank-1661-3000",
                 "ibkbank-1566-2566", "tossbank-1661-7654", "kbank-1522-1000",
-                "scfirstbank-1588-1599", "toss-1599-4905",
+                "scfirstbank-1588-1599", "toss-1599-4905", "suhyup-1588-1515",
             ]},
+            {"title": "저축 · 새마을금고", "slugs": ["mg-1599-9000"]},
             {"title": "지방은행", "slugs": [
                 "imbank-1588-5050", "busanbank-1588-6200", "knbank-1600-8585",
                 "kjbank-1588-3388", "jbbank-1588-4477", "jejubank-1588-0079",
@@ -679,14 +802,22 @@ CATEGORY_SHORTCUTS = {
                 "nts-126", "police-182", "gov24-1588-2188", "call110-110",
                 "kepco-123", "koroad-1577-1120", "nec-1390",
             ]},
-            {"title": "지역 민원 콜센터(120)", "slugs": [
+            {"title": "지역 민원 콜센터(지역번호 120) · 도청", "slugs": [
                 "seoul120-02-120", "incheon120-032-120", "gyeonggi120-031-120",
                 "busan120-051-120", "daegu120-053-120", "daejeon120-042-120",
                 "gwangju120-062-120", "ulsan120-052-120", "jeju120-064-120",
+                "gangwon120-033-120", "chungnam120-041-120", "gyeongnam120-055-120",
+                "gyeongbuk120-054-120", "jeonnam120-061-120", "sejong120-044-120",
+                "jeonbuk-063-280-2114",
+            ]},
+            {"title": "도시철도·고속도로", "slugs": [
+                "seoulmetro-1577-1234", "dtro-053-643-2114", "djtc-042-539-3114",
+                "grtc-062-604-8000", "koreaexpressway-1588-2504",
             ]},
             {"title": "도시가스 고객센터", "slugs": [
                 "samchullygas-1544-3002", "yescogas-1544-3131", "seoulgas-1588-5788",
                 "koone-1599-3366", "busangas-1544-0009", "kdgas-1577-8181",
+                "daesungenergy-1577-1190",
             ]},
             {"title": "해외 안전·영사", "slugs": ["consular-02-3210-0404"]},
             {"title": "소비자·법률 상담", "slugs": ["consumer1372-1372", "klac-132"]},
@@ -704,6 +835,18 @@ CATEGORY_SHORTCUTS = {
             {"title": "자동차", "slugs": [
                 "hyundai-080-600-6000", "kia-080-200-2000", "tesla-080-617-1399",
                 "bmw-080-700-8000", "benz-080-001-1886",
+            ]},
+            {"title": "철도·고속철도", "slugs": ["korail-1588-7788"]},
+        ],
+    },
+    "medical": {
+        "id": "medical-shortcuts",
+        "heading": "지역 거점 대학병원 바로가기",
+        "intro": "부산·제주·경남·강원·전북 지역 거점 대학병원의 공식 대표번호를 모았습니다. 진료 예약·제증명·응급실 문의 전에 확인하세요.",
+        "groups": [
+            {"title": "지역 거점 대학병원", "slugs": [
+                "pnuh-051-240-7000", "jejunuh-064-717-1114", "gnuh-055-750-8000",
+                "knuh-033-258-2000", "jbuh-1577-7877",
             ]},
         ],
     },
@@ -1009,6 +1152,7 @@ ICONS = {
     "public": '<path d="M12 2.8 3.5 7.2v2h17v-2L12 2.8Z"/><path d="M5.5 11v7M9.8 11v7M14.2 11v7M18.5 11v7"/><path d="M3.5 20.5h17"/>',
     "insurance": '<path d="M12 3 5 6v6c0 4.2 2.9 7.3 7 9 4.1-1.7 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
     "travel": '<path d="M2.5 16.5h19"/><path d="M6 12.5 3.5 10V7.5l2.5 1 2-1.5V4h2v3l2 1.5 2.5-1V10L12 12.5v4h-2.5v-4L6 12.5Z"/>',
+    "medical": '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
 }
 
 
@@ -1105,7 +1249,10 @@ def footer(data: dict, root: str) -> str:
 
 def page(title: str, description: str, root: str, body: str, data: dict,
          canonical: str, extra_head: str = "", body_class: str = "",
-         robots: str = "index,follow") -> str:
+         robots: str = "index,follow", og_image: str | None = None,
+         og_alt: str | None = None) -> str:
+    og_url = data["site"]["base_url"] + (og_image or OG_IMAGE_PATH)
+    og_alt_text = og_alt or OG_IMAGE_ALT
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1122,6 +1269,15 @@ def page(title: str, description: str, root: str, body: str, data: dict,
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{canonical}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="{og_url}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(og_alt_text)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{og_url}">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(description)}">
 <meta name="theme-color" content="#0E2C4A">
 <link rel="icon" href="{root}/assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="콜체크 최신 업데이트" href="{root}/rss.xml">
@@ -1445,7 +1601,9 @@ def build_category(data: dict, cat: dict) -> str:
 
     title = f"{cat['name']} 고객센터 전화번호 모음 | 콜체크"
     desc = f"{cat['description']}을 한곳에 정리했습니다. 공식 대표번호와 운영시간, 전화가 오는 이유를 확인하세요."
-    return page(title, desc, root, body, data, f"{base}/category/{cat['slug']}/", "", "page-cat")
+    return page(title, desc, root, body, data, f"{base}/category/{cat['slug']}/", "", "page-cat",
+                og_image=og_image_for_category(cat["slug"]),
+                og_alt=f"{cat['name']} 고객센터 번호 모음 — 콜체크")
 
 
 def hours_table(n: dict) -> str:
@@ -1515,6 +1673,16 @@ def build_number(data: dict, n: dict) -> str:
         for o in n["online"]
     )
     cautions = "".join(f"<li>{esc(c)}</li>" for c in n["cautions"])
+    # 상위 번호에만 넣는 고유 문맥 블록(사칭 체크리스트·상담 전 준비 사항).
+    # 같은 틀을 모든 번호에 복제하지 않고, 해당 기관에 맞는 내용이 있을 때만 렌더링한다.
+    extra_html = ""
+    for blk in n.get("extra_blocks") or []:
+        items = "".join(f"<li>{esc(x)}</li>" for x in blk["items"])
+        extra_html += (f'<section class="content-block" id="{esc(blk["id"])}">\n'
+                       f'        <h2>{esc(blk["heading"])}</h2>\n'
+                       f'        <p class="muted">{esc(blk["lead"])}</p>\n'
+                       f'        <ul class="check-list">{items}</ul>\n'
+                       '      </section>\n\n')
     alt = ""
     if n.get("alt_numbers"):
         alt = "".join(
@@ -1545,6 +1713,7 @@ def build_number(data: dict, n: dict) -> str:
         if prefix_spec else ""
     )
     keywords_meta = ", ".join([n["name"], n["number"], n["digits"], "고객센터", "전화번호", "운영시간", "부재중", "발신 사유", "스팸 확인"] + n.get("keywords", [])[:6])
+    name_suffix = "" if n["name"].endswith(("콜센터", "고객센터")) else ' <span class="detail-title-sub">고객센터</span>'
 
     faq_ld = {
         "@context": "https://schema.org",
@@ -1587,7 +1756,7 @@ def build_number(data: dict, n: dict) -> str:
       <div class="detail-lead">
         {verified_badge()}
         <h1 class="detail-title">
-          <span class="detail-title-name">{esc(n['name'])} <span class="detail-title-sub">고객센터</span></span>
+          <span class="detail-title-name">{esc(n['name'])}{name_suffix}</span>
           <span class="phone-line">
             <a class="phone-big" href="tel:{esc(n['tel'])}" aria-label="{esc(n['name'])} 대표번호 {esc(n['number'])}로 전화">{phone_html(n['number'])}</a>
             <button class="copy-btn" type="button" data-copy="{esc(n['digits'])}" aria-label="전화번호 복사" title="전화번호 복사">
@@ -1632,6 +1801,7 @@ def build_number(data: dict, n: dict) -> str:
 
       {scam_alert_block(n, root)}
 
+      {extra_html}
       <section class="content-block" id="inquiry">
         <h2>자주 찾는 문의</h2>
         <p class="muted">이 번호로 연결해 주로 묻는 문의 유형입니다. 아래 처리 순서와 함께 보세요.</p>
@@ -1708,7 +1878,7 @@ def build_number(data: dict, n: dict) -> str:
 </a>"""
 
     variants = f" ({n['digits']})" if '-' in n['number'] else ""
-    name_label = n["name"] if n["name"].endswith("고객센터") else f"{n['name']} 고객센터"
+    name_label = n["name"] if n["name"].endswith(("고객센터", "콜센터")) else f"{n['name']} 고객센터"
     title = f"{n['number']} {name_label} 전화번호·상담원 연결·운영시간 | 콜체크"
     desc = (f"{n['number']} {name_label} 전화번호{variants}입니다. "
             "무슨 전화인지, 운영시간과 상담원 연결 방법, 무료번호 여부를 확인하세요. "
@@ -1718,7 +1888,9 @@ def build_number(data: dict, n: dict) -> str:
         desc += extra_short
     if len(desc) < 140:
         desc += " 공식 안내 기준으로 정리했습니다."
-    return page(title, desc, root, body, data, url_for(base, n["slug"]), extra, "page-number")
+    return page(title, desc, root, body, data, url_for(base, n["slug"]), extra, "page-number",
+                og_image=og_image_for_category(n["category"]),
+                og_alt=f"{n['name']} {n['number']} — 콜체크")
 
 
 def build_directory(data: dict) -> str:
@@ -1758,7 +1930,7 @@ def build_directory(data: dict) -> str:
     <nav class="crumb" aria-label="위치"><a href="{root}/index.html">콜체크</a><span>/</span><span>전체 번호 목록</span></nav>
     <p class="kicker">전체 목록</p>
     <h1>고객센터 대표번호 {total}곳 한눈에 보기</h1>
-    <p class="page-sub">가전·통신·카드·보험·택배·쇼핑·항공·공공 {len(data['categories'])}개 분야의 공식 대표번호와 요약 운영시간을 모았습니다. 이름을 누르면 전화가 오는 이유와 ARS 연결 방법까지 정리된 상세 페이지로 이동합니다.</p>
+    <p class="page-sub">가전·통신·카드·보험·택배·쇼핑·병원·항공·공공 {len(data['categories'])}개 분야의 공식 대표번호와 요약 운영시간을 모았습니다. 이름을 누르면 전화가 오는 이유와 ARS 연결 방법까지 정리된 상세 페이지로 이동합니다.</p>
     <ul class="dir-facts">
       <li><strong>{total}</strong><span>공식 번호</span></li>
       <li><strong>{len(data['categories'])}</strong><span>카테고리</span></li>
@@ -1821,7 +1993,7 @@ def build_directory(data: dict) -> str:
              f'<script type="application/ld+json">{json.dumps(crumb_ld, ensure_ascii=False)}</script>')
 
     title = f"고객센터 대표번호 전체 목록 {total}곳 · 운영시간 한눈에 | 콜체크"
-    desc = (f"가전·통신·카드·보험·택배·쇼핑·항공·공공 {len(data['categories'])}개 분야 "
+    desc = (f"가전·통신·카드·보험·택배·쇼핑·병원·항공·공공 {len(data['categories'])}개 분야 "
             f"{total}곳의 공식 고객센터 대표번호와 운영시간을 카테고리별로 한 화면에 정리했습니다.")
     return page(title, desc, root, body, data, f"{base}/directory.html", extra, "page-doc page-directory")
 
@@ -1848,7 +2020,7 @@ def build_about(data: dict) -> str:
   <div class="wrap narrow prose">
     <h2>무엇을 하는 사이트인가요</h2>
     <p>콜체크는 생활에서 자주 걸려오는 번호를 분야별로 정리합니다. 각 번호마다 공식 대표번호, 운영시간, 전화가 오는 주된 이유 3가지, ARS 연결 방법, 전화 없이 처리하는 경로, 사칭 주의사항을 한 화면에 담았습니다. 모르는 번호로 전화가 왔을 때 번호의 주인을 확인하고, 다시 걸어도 되는지 판단하는 데 목적이 있습니다.</p>
-    <p>2026년 12월 기준으로 가전·가구, 통신, 카드·은행, 보험·증권, 택배, 쇼핑·배달·OTT, 항공·자동차, 공공·생활 8개 분야의 번호를 정리했습니다. 단순히 번호만 나열하지 않고, 그 번호로 전화가 오는 상황과 대응 순서를 함께 적는 것을 원칙으로 합니다.</p>
+    <p>2026년 12월 기준으로 가전·가구, 통신, 카드·은행, 보험·증권, 택배, 쇼핑·배달·OTT, 항공·자동차, 공공·생활, 병원·대학병원 9개 분야의 번호를 정리했습니다. 단순히 번호만 나열하지 않고, 그 번호로 전화가 오는 상황과 대응 순서를 함께 적는 것을 원칙으로 합니다.</p>
     <h2>번호를 확인하는 기준</h2>
     <p>번호와 운영시간은 각 브랜드·기관의 공식 홈페이지, 고객센터 안내 화면, 공식 공지에서 1차로 확인합니다. 검색 결과의 블로그나 카페 글은 참고만 하고, 공식 출처와 다르면 공식 출처를 따릅니다. 공식 페이지에 적힌 번호가 여러 개라면 용도별로 나누어 표시하고, 어느 번호가 어떤 업무를 담당하는지 함께 적습니다.</p>
     <p>확인되지 않은 운영시간이나 ARS 단축번호는 추측해 적지 않습니다. 공식 안내에 시간이 표시되어 있지 않으면 '공식 페이지 미기재'로 남기고, 단축번호가 확인되지 않으면 '음성 안내를 따르라'고 안내합니다. 각 상세 페이지 하단에는 공식 출처 링크와 확인일을 적어 두었습니다.</p>
@@ -2304,8 +2476,30 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 """
 
 
+INDEX_LINK_RE = re.compile(r'(href|action)="([^"]*?)/index\.html(#[^"]*)?"')
+BARE_INDEX_RE = re.compile(r'(href|action)="index\.html(#[^"]*)?"')
+
+
+def clean_internal_urls(text: str) -> str:
+    """내부 링크의 /index.html을 디렉터리 주소(/…/)로 통일한다.
+
+    12-24 감사에서 내부 링크 4,000여 곳이 …/index.html 형식이라는 지적을 반영했다.
+    canonical·sitemap과 같은 주소(−/number/slug/)로 맞춰 중복 신호를 없앤다.
+    """
+    def repl(m: re.Match) -> str:
+        return f'{m.group(1)}="{m.group(2)}/{m.group(3) or ""}"'
+
+    def bare(m: re.Match) -> str:
+        return f'{m.group(1)}="./{m.group(2) or ""}"'
+
+    text = INDEX_LINK_RE.sub(repl, text)
+    return BARE_INDEX_RE.sub(bare, text)
+
+
 def write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.suffix == ".html":
+        text = clean_internal_urls(text)
     path.write_text(text, encoding="utf-8")
 
 
