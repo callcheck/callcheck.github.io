@@ -27,7 +27,7 @@ SITE_NAME_EN = "CallCheck"
 # 번호별 확인일(verified_on)이 없는 기존 항목의 기준일 — 2026-12-13 초기 일괄 확인
 VERIFIED_ON = "2026-12-13"
 # 사이트 전체 최종 갱신일 — 가장 최근에 검증·수정한 날짜
-SITE_UPDATED_ON = "2026-12-31"
+SITE_UPDATED_ON = "2027-01-03"
 
 # 공유 카드(Open Graph) 이미지 — assets/og-callcheck.png(대표)와 카테고리별 이미지
 OG_IMAGE_PATH = "/assets/og-callcheck.png"
@@ -400,6 +400,9 @@ RELATED_TOPICS = [
     {"id": "finance-other", "label": "상호금융·새마을금고", "slugs": [
         "mg-1599-9000",
     ]},
+    {"id": "finance-pubfund", "label": "공제회·주택금융", "slugs": [
+        "militarymutual-1544-9090", "sema-1577-0789", "hf-1688-8114",
+    ]},
     {"id": "finance-card", "label": "카드·결제·분실신고", "slugs": [
         "samsungcard-1588-8700", "hyundaicard-1577-6000", "shinhancard-1544-7000",
         "kbcard-1588-1688", "lottecard-1588-8100", "hanacard-1800-1111",
@@ -441,6 +444,15 @@ RELATED_TOPICS = [
     ]},
     {"id": "public-life", "label": "소비자·법률 상담", "slugs": [
         "consumer1372-1372", "klac-132",
+    ]},
+    {"id": "public-charity", "label": "후원·모금 단체", "slugs": [
+        "unicef-02-737-1004", "chorogusan-1588-1940", "goodneighbors-1544-7944",
+        "worldvision-02-2078-7000", "sc-02-6900-4400", "redcross-1577-8179",
+        "chest-080-890-1212",
+    ]},
+    {"id": "public-agency", "label": "공단·협회·공공기관", "slugs": [
+        "korcham-02-6050-3114", "kar-02-2015-9800", "semas-1533-0100",
+        "hrdkorea-1644-8000", "keco-032-590-4000",
     ]},
     {"id": "public-120", "label": "지역 민원 콜센터(지역번호 120)", "slugs": [
         "seoul120-02-120", "incheon120-032-120", "gyeonggi120-031-120",
@@ -486,6 +498,9 @@ RELATED_TOPICS = [
     {"id": "travel-rail", "label": "철도·고속철도", "slugs": [
         "korail-1588-7788",
     ]},
+    {"id": "travel-info", "label": "관광 안내·여행 정보", "slugs": [
+        "kto-1330",
+    ]},
 ]
 
 RELATED_TOPIC_BY_SLUG: dict[str, dict] = {}
@@ -501,6 +516,7 @@ TOPIC_CROSS: dict[str, list[str]] = {
     "finance-local": ["finance-bank", "finance-card", "finance-report"],
     "finance-report": ["finance-card", "finance-bank", "finance-local"],
     "finance-other": ["finance-bank", "finance-card", "finance-report"],
+    "finance-pubfund": ["finance-bank", "finance-other", "finance-report"],
     "shopping-ott": ["shopping-food", "shopping-online"],
     "shopping-online": ["shopping-ott", "shopping-food"],
     "shopping-food": ["shopping-ott", "shopping-online"],
@@ -509,13 +525,16 @@ TOPIC_CROSS: dict[str, list[str]] = {
     "public-120": ["public-civil", "public-welfare", "public-transit"],
     "public-civil": ["public-120", "public-welfare", "public-transit"],
     "public-transit": ["public-120", "public-civil"],
-    "public-welfare": ["public-civil", "public-120"],
+    "public-welfare": ["public-civil", "public-120", "public-charity"],
     "public-gas": ["public-120", "public-civil"],
-    "public-life": ["public-civil", "public-welfare"],
+    "public-life": ["public-civil", "public-welfare", "public-agency"],
+    "public-charity": ["public-agency", "public-welfare", "public-life"],
+    "public-agency": ["public-charity", "public-civil", "public-welfare"],
     "public-consular": ["public-civil", "public-120"],
-    "travel-air": ["travel-rail", "travel-car"],
-    "travel-car": ["travel-rail", "travel-air"],
-    "travel-rail": ["travel-air", "travel-car"],
+    "travel-air": ["travel-rail", "travel-car", "travel-info"],
+    "travel-car": ["travel-rail", "travel-air", "travel-info"],
+    "travel-rail": ["travel-air", "travel-car", "travel-info"],
+    "travel-info": ["travel-air", "travel-rail", "travel-car"],
     "appliance-as": ["appliance-rental", "appliance-heating", "appliance-it", "appliance-home"],
     "appliance-rental": ["appliance-home", "appliance-as", "appliance-heating"],
     "appliance-heating": ["appliance-as", "appliance-home"],
@@ -710,6 +729,9 @@ CATEGORY_SHORTCUTS = {
                 "wooricard-1588-9955", "nhcard-1644-4000", "bccard-1588-4000",
             ]},
             {"title": "금융 민원·신고", "slugs": ["fss-1332"]},
+            {"title": "공제회·주택금융", "slugs": [
+                "militarymutual-1544-9090", "sema-1577-0789", "hf-1688-8114",
+            ]},
         ],
     },
     "insurance": {
@@ -821,6 +843,15 @@ CATEGORY_SHORTCUTS = {
             ]},
             {"title": "해외 안전·영사", "slugs": ["consular-02-3210-0404"]},
             {"title": "소비자·법률 상담", "slugs": ["consumer1372-1372", "klac-132"]},
+            {"title": "후원·모금 단체", "slugs": [
+                "unicef-02-737-1004", "chorogusan-1588-1940", "goodneighbors-1544-7944",
+                "worldvision-02-2078-7000", "sc-02-6900-4400", "redcross-1577-8179",
+                "chest-080-890-1212",
+            ]},
+            {"title": "공단·협회·공공기관", "slugs": [
+                "korcham-02-6050-3114", "kar-02-2015-9800", "semas-1533-0100",
+                "hrdkorea-1644-8000", "keco-032-590-4000",
+            ]},
         ],
     },
     "travel": {
@@ -837,6 +868,7 @@ CATEGORY_SHORTCUTS = {
                 "bmw-080-700-8000", "benz-080-001-1886",
             ]},
             {"title": "철도·고속철도", "slugs": ["korail-1588-7788"]},
+            {"title": "관광 안내", "slugs": ["kto-1330"]},
         ],
     },
     "medical": {

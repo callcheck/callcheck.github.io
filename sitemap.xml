@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://callcheck.github.io/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://callcheck.github.io/directory.html</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://callcheck.github.io/about.html</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://callcheck.github.io/contact.html</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://callcheck.github.io/terms.html</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.2</priority></url>
-  <url><loc>https://callcheck.github.io/privacy.html</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.2</priority></url>
-  <url><loc>https://callcheck.github.io/guide/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://callcheck.github.io/directory.html</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://callcheck.github.io/about.html</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://callcheck.github.io/contact.html</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://callcheck.github.io/terms.html</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://callcheck.github.io/privacy.html</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://callcheck.github.io/guide/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://callcheck.github.io/guide/credit-card-loss-hotline/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://callcheck.github.io/guide/bank-customer-service-numbers/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://callcheck.github.io/guide/delivery-parcel-customer-service/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://callcheck.github.io/guide/070-1588-missed-call-scam-report/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://callcheck.github.io/guide/070-1588-missed-call-scam-report/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://callcheck.github.io/guide/regional-area-codes/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://callcheck.github.io/guide/number-prefixes/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://callcheck.github.io/guide/fake-support-check/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -24,23 +24,23 @@
   <url><loc>https://callcheck.github.io/guide/call-center-busy-hours/</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://callcheck.github.io/guide/billing-subscription-inquiry/</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://callcheck.github.io/guide/delivery-claim-steps/</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://callcheck.github.io/category/appliance/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/category/telecom/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/category/finance/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/category/delivery/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/category/shopping/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/category/public/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/category/insurance/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/category/travel/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/category/medical/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/prefix/1588/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/prefix/1577/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/prefix/1544/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/prefix/1599/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/prefix/1644/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/prefix/1899/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/prefix/080/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://callcheck.github.io/prefix/070/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/category/appliance/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/category/telecom/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/category/finance/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/category/delivery/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/category/shopping/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/category/public/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/category/insurance/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/category/travel/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/category/medical/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/prefix/1588/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/prefix/1577/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/prefix/1544/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/prefix/1599/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/prefix/1644/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/prefix/1899/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/prefix/080/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://callcheck.github.io/prefix/070/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://callcheck.github.io/number/samsung-service-1588-3366/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://callcheck.github.io/number/lg-service-1544-7777/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://callcheck.github.io/number/simmons-1899-8182/</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
@@ -212,4 +212,20 @@
   <url><loc>https://callcheck.github.io/number/mg-1599-9000/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://callcheck.github.io/number/korail-1588-7788/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://callcheck.github.io/number/daesungenergy-1577-1190/</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/unicef-02-737-1004/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/chorogusan-1588-1940/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/goodneighbors-1544-7944/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/worldvision-02-2078-7000/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/sc-02-6900-4400/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/redcross-1577-8179/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/chest-080-890-1212/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/korcham-02-6050-3114/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/kar-02-2015-9800/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/militarymutual-1544-9090/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/sema-1577-0789/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/semas-1533-0100/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/hrdkorea-1644-8000/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/hf-1688-8114/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/keco-032-590-4000/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://callcheck.github.io/number/kto-1330/</loc><lastmod>2027-01-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
 </urlset>
