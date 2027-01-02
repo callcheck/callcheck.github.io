@@ -346,7 +346,7 @@ GUIDES_FOR_CATEGORY = {
     "telecom": ["070-1588-missed-call-scam-report", "telecom-spam-block", "prefix-070-050-001-006"],
     "finance": ["credit-card-loss-hotline", "bank-customer-service-numbers", "070-1588-missed-call-scam-report"],
     "delivery": ["delivery-parcel-customer-service", "delivery-sms-smishing", "delivery-claim-steps"],
-    "shopping": ["070-1588-missed-call-scam-report", "billing-subscription-inquiry", "non-call-alternatives"],
+    "shopping": ["temu-customer-service", "070-1588-missed-call-scam-report", "billing-subscription-inquiry", "non-call-alternatives"],
     "public": ["regional-area-codes", "070-1588-missed-call-scam-report", "call-center-busy-hours"],
     "insurance": ["070-1588-missed-call-scam-report", "call-center-busy-hours", "voice-phishing-response"],
     "travel": ["070-1588-missed-call-scam-report", "call-center-busy-hours", "non-call-alternatives"],
@@ -400,6 +400,9 @@ RELATED_TOPICS = [
     {"id": "finance-other", "label": "상호금융·새마을금고", "slugs": [
         "mg-1599-9000",
     ]},
+    {"id": "finance-savings", "label": "저축은행·캐피탈", "slugs": [
+        "daolsb-1544-6700", "koreainvestsb-1800-6000", "hanacapital-1800-1110",
+    ]},
     {"id": "finance-pubfund", "label": "공제회·주택금융", "slugs": [
         "militarymutual-1544-9090", "sema-1577-0789", "hf-1688-8114",
     ]},
@@ -407,6 +410,7 @@ RELATED_TOPICS = [
         "samsungcard-1588-8700", "hyundaicard-1577-6000", "shinhancard-1544-7000",
         "kbcard-1588-1688", "lottecard-1588-8100", "hanacard-1800-1111",
         "wooricard-1588-9955", "nhcard-1644-4000", "bccard-1588-4000",
+        "kakaopay-1644-7405",
     ]},
     {"id": "finance-report", "label": "금융 민원·신고", "slugs": [
         "fss-1332",
@@ -430,17 +434,19 @@ RELATED_TOPICS = [
         "netflix-003083210161", "tving-1670-1525", "wavve-1599-3709",
         "naver-1588-3820", "kakao-1577-3754", "coupang-1577-7011", "apple-080-330-8877",
     ]},
-    {"id": "shopping-food", "label": "배달·숙박·레저", "slugs": [
+    {"id": "shopping-food", "label": "배달·숙박·외식·레저", "slugs": [
         "baemin-1600-0987", "kurly-1644-1107", "nol-1644-1346",
-        "yeogi-1670-6250", "socar-1661-3315",
+        "yeogi-1670-6250", "socar-1661-3315", "coupangeats-1670-9827",
+        "agoda-02-6022-2443", "starbucks-1522-3232",
     ]},
     {"id": "public-welfare", "label": "복지·건강·노동 상담", "slugs": [
         "nhis-1577-1000", "nps-1355", "moel-1350", "comwel-1588-0075",
-        "bogo129-129", "kdca-1339",
+        "bogo129-129", "kdca-1339", "mentalhealth-1577-0199", "kinfa-1397",
     ]},
     {"id": "public-civil", "label": "민원·세금·공공 안내", "slugs": [
         "nts-126", "police-182", "gov24-1588-2188", "call110-110",
         "kepco-123", "koroad-1577-1120", "nec-1390",
+        "nts-ars-1544-9944", "lh-1600-1004",
     ]},
     {"id": "public-life", "label": "소비자·법률 상담", "slugs": [
         "consumer1372-1372", "klac-132",
@@ -452,7 +458,7 @@ RELATED_TOPICS = [
     ]},
     {"id": "public-agency", "label": "공단·협회·공공기관", "slugs": [
         "korcham-02-6050-3114", "kar-02-2015-9800", "semas-1533-0100",
-        "hrdkorea-1644-8000", "keco-032-590-4000",
+        "hrdkorea-1644-8000", "keco-032-590-4000", "esunhwan-1599-0903",
     ]},
     {"id": "public-120", "label": "지역 민원 콜센터(지역번호 120)", "slugs": [
         "seoul120-02-120", "incheon120-032-120", "gyeonggi120-031-120",
@@ -481,6 +487,8 @@ RELATED_TOPICS = [
     {"id": "insurance-damage", "label": "자동차·손해보험", "slugs": [
         "samsungfire-1588-5114", "hyundaihi-1588-5656", "dbins-1588-0100",
         "kbinsure-1544-0114", "meritzfire-1566-7711",
+        "axa-1566-1566", "hanainsure-1566-3000", "heungkukfire-1688-1688",
+        "hwgeneralins-1566-8000",
     ]},
     {"id": "insurance-life", "label": "생명보험·증권", "slugs": [
         "samsunglife-1588-3114", "hanwhalife-1588-6363", "kyobolife-1588-1001",
@@ -516,6 +524,7 @@ TOPIC_CROSS: dict[str, list[str]] = {
     "finance-local": ["finance-bank", "finance-card", "finance-report"],
     "finance-report": ["finance-card", "finance-bank", "finance-local"],
     "finance-other": ["finance-bank", "finance-card", "finance-report"],
+    "finance-savings": ["finance-bank", "finance-card", "finance-report"],
     "finance-pubfund": ["finance-bank", "finance-other", "finance-report"],
     "shopping-ott": ["shopping-food", "shopping-online"],
     "shopping-online": ["shopping-ott", "shopping-food"],
@@ -719,14 +728,18 @@ CATEGORY_SHORTCUTS = {
                 "scfirstbank-1588-1599", "toss-1599-4905", "suhyup-1588-1515",
             ]},
             {"title": "저축 · 새마을금고", "slugs": ["mg-1599-9000"]},
+            {"title": "저축은행·캐피탈", "slugs": [
+                "daolsb-1544-6700", "koreainvestsb-1800-6000", "hanacapital-1800-1110",
+            ]},
             {"title": "지방은행", "slugs": [
                 "imbank-1588-5050", "busanbank-1588-6200", "knbank-1600-8585",
                 "kjbank-1588-3388", "jbbank-1588-4477", "jejubank-1588-0079",
             ]},
-            {"title": "카드사", "slugs": [
+            {"title": "카드·간편결제", "slugs": [
                 "samsungcard-1588-8700", "hyundaicard-1577-6000", "shinhancard-1544-7000",
                 "kbcard-1588-1688", "lottecard-1588-8100", "hanacard-1800-1111",
                 "wooricard-1588-9955", "nhcard-1644-4000", "bccard-1588-4000",
+                "kakaopay-1644-7405",
             ]},
             {"title": "금융 민원·신고", "slugs": ["fss-1332"]},
             {"title": "공제회·주택금융", "slugs": [
@@ -742,6 +755,8 @@ CATEGORY_SHORTCUTS = {
             {"title": "자동차·손해보험", "slugs": [
                 "samsungfire-1588-5114", "hyundaihi-1588-5656", "dbins-1588-0100",
                 "kbinsure-1544-0114", "meritzfire-1566-7711",
+                "axa-1566-1566", "hanainsure-1566-3000", "heungkukfire-1688-1688",
+                "hwgeneralins-1566-8000",
             ]},
             {"title": "생명보험", "slugs": [
                 "samsunglife-1588-3114", "hanwhalife-1588-6363", "kyobolife-1588-1001",
@@ -777,9 +792,10 @@ CATEGORY_SHORTCUTS = {
                 "daisomall-1599-2211", "gsshop-080-414-4545", "cjonstyle-1644-2525",
                 "hyundaihmall-1600-0000", "lotteimall-1899-4000",
             ]},
-            {"title": "배달·숙박·레저", "slugs": [
+            {"title": "배달·숙박·외식·레저", "slugs": [
                 "baemin-1600-0987", "kurly-1644-1107", "nol-1644-1346",
                 "yeogi-1670-6250", "socar-1661-3315",
+                "coupangeats-1670-9827", "agoda-02-6022-2443", "starbucks-1522-3232",
             ]},
             {"title": "OTT·포털·구독", "slugs": [
                 "netflix-003083210161", "tving-1670-1525", "wavve-1599-3709",
@@ -819,10 +835,12 @@ CATEGORY_SHORTCUTS = {
             {"title": "복지·건강·노동 상담", "slugs": [
                 "nhis-1577-1000", "nps-1355", "moel-1350",
                 "comwel-1588-0075", "bogo129-129", "kdca-1339",
+                "mentalhealth-1577-0199", "kinfa-1397",
             ]},
             {"title": "민원·세금·공공 안내", "slugs": [
                 "nts-126", "police-182", "gov24-1588-2188", "call110-110",
                 "kepco-123", "koroad-1577-1120", "nec-1390",
+                "nts-ars-1544-9944", "lh-1600-1004",
             ]},
             {"title": "지역 민원 콜센터(지역번호 120) · 도청", "slugs": [
                 "seoul120-02-120", "incheon120-032-120", "gyeonggi120-031-120",
@@ -850,7 +868,7 @@ CATEGORY_SHORTCUTS = {
             ]},
             {"title": "공단·협회·공공기관", "slugs": [
                 "korcham-02-6050-3114", "kar-02-2015-9800", "semas-1533-0100",
-                "hrdkorea-1644-8000", "keco-032-590-4000",
+                "hrdkorea-1644-8000", "keco-032-590-4000", "esunhwan-1599-0903",
             ]},
         ],
     },
